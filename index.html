@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trading Terminal</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #080d17;
+      color: #e5eaf3;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      padding: 20px 28px;
+      background: #101827;
+      border-bottom: 1px solid #263247;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 { margin: 0; font-size: 23px; }
+    .ai { color: #a78bfa; }
+    .layout {
+      display: grid;
+      grid-template-columns: 220px 1fr 260px;
+      gap: 14px;
+      padding: 16px;
+    }
+    .panel {
+      background: #111b2b;
+      border: 1px solid #263247;
+      border-radius: 10px;
+      padding: 18px;
+      min-height: 220px;
+    }
+    h2 { font-size: 16px; margin-top: 0; }
+    .muted { color: #8492a8; font-size: 13px; }
+    .price { font-size: 30px; margin: 25px 0 8px; }
+    .green { color: #28d99a; }
+    .red { color: #ff6577; }
+    
+.chart {
+    height: clamp(420px, 65vh, 760px);
+    min-height: 420px;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    display: block;
+    background: #111b2b;
+    border-radius: 8px;
+    margin-top: 18px;
+}
+button {
+      background: #7658e8;
+      color: white;
+      border: 0;
+      border-radius: 7px;
+      padding: 11px 16px;
+      cursor: pointer;
+    }
+    .bottom { margin: 0 16px 16px; }
+ @media (max-width: 800px) {
+    .layout { grid-template-columns: 1fr; }
+}
+ #price-timer {
+    position: absolute;
+    right: 0;
+    top: 0;
+transform: none;
+    z-index: 10;
+    background: #15966d;
+    color: white;
+    padding: 5px 7px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+}
+ /* ===== NEXUS AI HEADER ===== */
+header {
+  height: 48px;
+  min-height: 48px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #030003;
+  border-bottom: 1px solid #2c272d;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  color: #ffffff;
+}
+
+header h1 .ai {
+  color: #9b7cf0;
+}
+
+header .muted {
+  color: #9f959b;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+}
+ /* NEXUS AI — TOPBAR */
+.topbar {
+  height: 46px;
+  min-height: 46px;
+  background: #030003;
+  border-bottom: 1px solid #2c272d;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  gap: 16px;
+  position: relative;
+  z-index: 20;
+}
+
+.topbar-left,
+.topbar-right,
+.brand {
+  display: flex;
+  align-items: center;
+}
+
+.topbar-left {
+  gap: 20px;
+}
+
+.brand {
+  gap: 9px;
+  color: #fff;
+}
+
+.brand-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+}
+
+.header-subtitle {
+  color: #9f959b;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.sim-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: #141115;
+  border: 1px solid #221e23;
+  color: #9f959b;
+  font-size: 11px;
+}
+
+.sim-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+}
+ /* NEXUS NAVIGATION */
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-btn {
+  background: transparent;
+  border: none;
+  color: #85808c;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 7px 11px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: 150ms ease;
+}
+
+.nav-btn:hover {
+  color: #ffffff;
+  background: #17131b;
+}
+
+.nav-btn.active {
+  color: #ffffff;
+  background: #17131b;
+  position: relative;
+}
+
+.nav-btn.active::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -7px;
+  height: 2px;
+  background: #7956d4;
+  border-radius: 2px;
+}
+
+@media (max-width: 900px) {
+  .nav-links {
+    gap: 0;
+    flex-wrap: wrap;
+  }
+
+  .nav-btn {
+    padding: 6px;
+    font-size: 10px;
+  }
+}
+ /* NEXUS — MARKET STATISTICS */
+.market-stats {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 30px;
+  padding: 12px 14px;
+  margin: 8px 0;
+  background: #0e0b12;
+  border: 1px solid #29232e;
+  border-radius: 7px;
+}
+
+.market-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 90px;
+}
+
+.market-stat-label {
+  color: #85808c;
+  font-size: 10px;
+  letter-spacing: 0.6px;
+}
+
+.market-stat-value {
+  color: #e5eaf3;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: monospace;
+}
+
+@media (max-width: 700px) {
+  .market-stats {
+    gap: 14px;
+  }
+
+  .market-stat {
+    min-width: 75px;
+  }
+}
+ /* NEXUS — CHART TOOLBAR */
+.chart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 38px;
+  padding: 5px 9px;
+  margin-bottom: 5px;
+  background: #0e0b12;
+  border: 1px solid #29232e;
+  border-radius: 6px;
+}
+
+.chart-timeframes,
+.chart-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chart-tool,
+.chart-action {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #99919f;
+  padding: 5px 9px;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.chart-tool:hover,
+.chart-action:hover {
+  color: #fff;
+  background: #211a2a;
+}
+
+.chart-tool.active {
+  color: #fff;
+  background: #7956d4;
+}
+
+.chart-action {
+  border-color: #302938;
+}
+ /* ===== NEXUS MAIN WORKSPACE ===== */
+
+.nexus-layout {
+  display: grid;
+  grid-template-columns: 175px minmax(0, 1fr) 230px;
+  grid-template-rows: minmax(560px, 1fr);
+  gap: 10px;
+  width: 100%;
+  min-height: calc(100vh - 110px);
+  align-items: stretch;
+}
+
+.nexus-layout > .panel {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.watchlist-panel,
+.trading-panel {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Стакан заявок */
+.orderbook-section {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 55%;
+  min-height: 220px;
+  min-width: 0;
+}
+
+.orderbook-asks,
+.orderbook-bids {
+  flex: 1;
+  min-height: 70px;
+  overflow-y: auto;
+}
+
+/* Последние сделки */
+.recent-trades-section {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 25%;
+  min-height: 120px;
+  overflow: hidden;
+}
+
+#recent-trades {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* AI-помощник */
+.trading-ai-section {
+  flex: 0 0 auto;
+  padding-top: 10px;
+  border-top: 1px solid #263247;
+}
+.watchlist-item {
+  padding: 10px 8px;
+  margin: 3px 0;
+  border-radius: 5px;
+  color: #b7b0c0;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.watchlist-item:hover,
+.watchlist-item.active {
+  background: #211a2b;
+  color: #ffffff;
+}
+
+.chart-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+.chart-heading h2 {
+  margin: 0;
+}
+
+.pair-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.market-stats {
+  margin: 0;
+}
+
+.price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chart-toolbar {
+  flex-shrink: 0;
+}
+
+.chart {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 430px;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+#trading-chart {
+  min-height: 430px;
+}
+
+.trading-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 1000px) {
+  .nexus-layout {
+    grid-template-columns: 145px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+
+  .trading-panel {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 650px) {
+  .nexus-layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chart {
+    min-height: 380px;
+  }
+}
+ /* ===== NEXUS ORDER BOOK ===== */
+
+.trading-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px;
+  min-width: 0;
+}
+
+.orderbook-section,
+.recent-trades-section {
+  width: 100%;
+}
+
+.orderbook-header,
+.trades-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 7px 2px;
+  color: #9299aa;
+  font-size: 10px;
+  border-bottom: 1px solid #354052;
+}
+
+.orderbook-header span:last-child,
+.trades-header span:not(:first-child) {
+  text-align: right;
+}
+
+.orderbook-empty {
+  padding: 12px 3px;
+  text-align: center;
+  color: #8992a4;
+  font-size: 10px;
+}
+
+.orderbook-asks,
+.orderbook-bids {
+  min-height: 65px;
+}
+
+.orderbook-spread {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 3px;
+  background: #171d29;
+  border-radius: 5px;
+  color: #c3a5ff;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.trades-header {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.trading-ai-section {
+  padding-top: 10px;
+  border-top: 1px solid #354052;
+}
+
+.trading-panel h2 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+
+@media (min-width: 1001px) {
+  .nexus-layout {
+    grid-template-columns: 175px minmax(0, 1fr) 270px;
+  }
+}
+ </style>
+<script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+  <header class="topbar">
+  <div class="topbar-left">
+    <div class="brand">
+      <svg width="22" height="26" viewBox="0 0 26 30" fill="none">
+        <path d="M2 27L8.5 3H13.5L7 27H2Z" fill="#ffffff"/>
+        <path d="M10.5 3H15.5L21 27H16L10.5 3Z" fill="#7956d4"/>
+        <path d="M17.5 27L24 3H19L12.5 27H17.5Z" fill="#ffffff"/>
+      </svg>
+      <span class="brand-name">NEXUS AI</span>
+    </div>
+    <nav class="nav-links" aria-label="Основная навигация">
+  <button class="nav-btn active" type="button">Terminal</button>
+  <button class="nav-btn" type="button">AI Analysis</button>
+  <button class="nav-btn" type="button">Strategy Analyzer</button>
+  <button class="nav-btn" type="button">Trading Journal</button>
+  <button class="nav-btn" type="button">Portfolio</button>
+  <button class="nav-btn" type="button">Settings</button>
+</nav>
+  </div>
+
+  <div class="topbar-right">
+    <div class="sim-badge">
+      <span class="sim-dot"></span>
+      <span>MARKET DATA</span>
+    </div>
+  </div>
+</header>
+
+ <main class="layout nexus-layout">
+
+  <!-- LEFT: WATCHLIST -->
+  <aside class="panel watchlist-panel">
+    <h2>Рынки</h2>
+    <div class="watchlist-item active">SOL / USDT</div>
+    <div class="watchlist-item">BTC / USDT</div>
+    <div class="watchlist-item">ETH / USDT</div>
+    <div class="watchlist-item">TRUMP / USDT</div>
+    <div class="watchlist-item">EVAA / USDT</div>
+    <p class="muted">Список наблюдения</p>
+  </aside>
+
+  <!-- CENTER: MAIN CHART -->
+  <section class="panel chart-panel">
+
+    <div class="chart-heading">
+      <h2 id="pair-name">SOL / USDT <span class="muted">· 15m</span></h2>
+    </div>
+
+    <div class="pair-selector">
+      <button onclick="changePair('SOL/USDT')">SOL</button>
+      <button onclick="changePair('BTC/USDT')">BTC</button>
+      <button onclick="changePair('ETH/USDT')">ETH</button>
+      <button onclick="changePair('TRUMP/USDT')">TRUMP</button>
+      <button onclick="changePair('EVAA/USDT')">EVAA</button>
+    </div>
+
+    <div class="market-stats">
+      <div class="market-stat">
+        <span class="market-stat-label">24H HIGH</span>
+        <span class="market-stat-value" id="nexusHigh">—</span>
+      </div>
+      <div class="market-stat">
+        <span class="market-stat-label">24H LOW</span>
+        <span class="market-stat-value" id="nexusLow">—</span>
+      </div>
+      <div class="market-stat">
+        <span class="market-stat-label">24H VOLUME</span>
+        <span class="market-stat-value" id="nexusVolume">—</span>
+      </div>
+      <div class="market-stat">
+        <span class="market-stat-label">FUNDING RATE</span>
+        <span class="market-stat-value" id="nexusFunding">—</span>
+      </div>
+    </div>
+
+    <div class="price-row">
+      <div class="price" id="current-price">$142.50</div>
+      <div class="green" id="price-change">+2.45%</div>
+    </div>
+
+    <div class="chart-toolbar">
+      <div class="chart-timeframes">
+        <button class="chart-tool" type="button">1m</button>
+        <button class="chart-tool" type="button">5m</button>
+        <button class="chart-tool active" type="button">15m</button>
+        <button class="chart-tool" type="button">1H</button>
+        <button class="chart-tool" type="button">4H</button>
+        <button class="chart-tool" type="button">1D</button>
+      </div>
+      <div class="chart-actions">
+        <button class="chart-action" type="button">Candles</button>
+        <button class="chart-action" type="button">Indicators</button>
+        <button class="chart-action" type="button">Tools</button>
+        <button class="chart-action" type="button">Fullscreen</button>
+      </div>
+    </div>
+
+    <div class="chart">
+      <div id="trading-chart" style="width:100%;height:100%;"></div>
+      <div id="price-timer"></div>
+    </div>
+
+  </section>
+
+  <!-- RIGHT: TRADING -->
+ <aside class="panel trading-panel">
+
+  <div class="orderbook-section">
+    <h2>Стакан заявок</h2>
+
+    <div class="orderbook-header">
+      <span>Цена (USDT)</span>
+      <span>Количество</span>
+    </div>
+
+    <div class="orderbook-asks" id="orderbook-asks">
+      <div class="orderbook-empty">Ожидание данных...</div>
+    </div>
+
+    <div class="orderbook-spread">
+      <span id="orderbook-price">—</span>
+      <span id="orderbook-spread">Спред: —</span>
+    </div>
+
+    <div class="orderbook-bids" id="orderbook-bids">
+      <div class="orderbook-empty">Ожидание данных...</div>
+    </div>
+  </div>
+
+  <div class="recent-trades-section">
+    <h2>Последние сделки</h2>
+
+    <div class="trades-header">
+      <span>Цена</span>
+      <span>Количество</span>
+      <span>Время</span>
+    </div>
+
+    <div id="recent-trades">
+      <div class="orderbook-empty">Ожидание данных...</div>
+    </div>
+  </div>
+
+  <div class="trading-ai-section">
+    <h2>AI-помощник</h2>
+    <p class="muted">Анализ рынка и торговые сценарии</p>
+    <button onclick="alert('AI-помощник скоро появится!')">
+      Открыть AI
+    </button>
+  </div>
+</aside>
+</main>
+  <section class="panel bottom">
+    <h2>Позиции и ордера</h2>
+    <p class="muted">Пока нет активных сделок</p>
+  </section>
+<script>
+const chartElement = document.getElementById('trading-chart');
+
+const chart = LightweightCharts.createChart(chartElement, {
+    width: chartElement.clientWidth,
+        height: chartElement.clientHeight,
+    layout: {
+        background: { color: '#111b2b' },
+        textColor: '#e5eaf3'
+    },
+    grid: {
+        vertLines: { color: '#263247' },
+        horzLines: { color: '#263247' }
+    },
+    timeScale: {
+        timeVisible: true,
+        borderColor: '#263247'
+    },
+    rightPriceScale: {
+        borderColor: '#263247'
+    }
+});
+
+const candleSeries = chart.addSeries(
+    LightweightCharts.CandlestickSeries,
+    {
+        upColor: '#28d99a',
+        downColor: '#ff6577',
+        borderUpColor: '#28d99a',
+        borderDownColor: '#ff6577',
+        wickUpColor: '#28d99a',
+        wickDownColor: '#ff6577'
+    }
+);
+
+const demoCandles = {
+    'SOL/USDT': [
+        { time: '2026-12-01', open: 140, high: 145, low: 138, close: 143 },
+        { time: '2026-12-02', open: 143, high: 147, low: 141, close: 145 },
+        { time: '2026-12-03', open: 145, high: 146, low: 139, close: 140 },
+        { time: '2026-12-04', open: 140, high: 144, low: 137, close: 142 },
+        { time: '2026-12-05', open: 142, high: 149, low: 141, close: 147 },
+        { time: '2026-12-06', open: 147, high: 150, low: 144, close: 148 }
+    ],
+    'BTC/USDT': [
+        { time: '2026-12-01', open: 90000, high: 91500, low: 89500, close: 91000 },
+        { time: '2026-12-02', open: 91000, high: 92000, low: 90500, close: 91500 },
+        { time: '2026-12-03', open: 91500, high: 91800, low: 89000, close: 89500 },
+        { time: '2026-12-04', open: 89500, high: 90500, low: 88500, close: 90000 },
+        { time: '2026-12-05', open: 90000, high: 92500, low: 89800, close: 92000 },
+        { time: '2026-12-06', open: 92000, high: 93000, low: 91500, close: 92500 }
+    ],
+    'ETH/USDT': [
+        { time: '2026-12-01', open: 3000, high: 3050, low: 2980, close: 3030 },
+        { time: '2026-12-02', open: 3030, high: 3100, low: 3010, close: 3080 },
+        { time: '2026-12-03', open: 3080, high: 3090, low: 2990, close: 3000 },
+        { time: '2026-12-04', open: 3000, high: 3040, low: 2960, close: 3020 },
+        { time: '2026-12-05', open: 3020, high: 3120, low: 3010, close: 3100 },
+        { time: '2026-12-06', open: 3100, high: 3150, low: 3070, close: 3130 }
+    ],
+    'TRUMP/USDT': [
+        { time: '2026-12-01', open: 5.0, high: 5.3, low: 4.9, close: 5.2 },
+        { time: '2026-12-02', open: 5.2, high: 5.4, low: 5.0, close: 5.1 },
+        { time: '2026-12-03', open: 5.1, high: 5.2, low: 4.7, close: 4.8 },
+        { time: '2026-12-04', open: 4.8, high: 5.0, low: 4.6, close: 4.9 },
+        { time: '2026-12-05', open: 4.9, high: 5.2, low: 4.8, close: 5.1 },
+        { time: '2026-12-06', open: 5.1, high: 5.3, low: 5.0, close: 5.2 }
+    ],
+    'EVAA/USDT': [
+        { time: '2026-12-01', open: 0.5, high: 0.55, low: 0.48, close: 0.53 },
+        { time: '2026-12-02', open: 0.53, high: 0.56, low: 0.51, close: 0.54 },
+        { time: '2026-12-03', open: 0.54, high: 0.55, low: 0.49, close: 0.50 },
+        { time: '2026-12-04', open: 0.50, high: 0.52, low: 0.47, close: 0.49 },
+        { time: '2026-12-05', open: 0.49, high: 0.53, low: 0.48, close: 0.52 },
+        { time: '2026-12-06', open: 0.52, high: 0.54, low: 0.50, close: 0.53 }
+    ]
+};
+
+let selectedPair = 'SOL/USDT';
+async function changePair(pair) {
+    selectedPair = pair;
+    const symbol = pair.replace('/', '');
+
+    document.getElementById('pair-name').innerHTML =
+        pair + ' <span class="muted">· 15m</span>';
+
+    try {
+        const candlesResponse = await fetch(
+            `https://data-api.binance.vision/api/v3/klines?symbol=${symbol}&interval=15m&limit=100`
+        );
+
+        if (!candlesResponse.ok) {
+            throw new Error('Пара недоступна на Binance');
+        }
+
+        const candles = await candlesResponse.json();
+
+        const realCandles = candles.map(candle => ({
+            time: Math.floor(candle[0] / 1000),
+            open: Number(candle[1]),
+            high: Number(candle[2]),
+            low: Number(candle[3]),
+            close: Number(candle[4])
+        }));
+
+        candleSeries.setData(realCandles);
+
+        const priceResponse = await fetch(
+            `https://data-api.binance.vision/api/v3/ticker/24hr?symbol=${symbol}`
+        );
+
+        if (!priceResponse.ok) {
+            throw new Error('Не удалось получить цену');
+        }
+
+        const market = await priceResponse.json();
+
+        document.getElementById('current-price').textContent =
+            '$' + Number(market.lastPrice).toLocaleString('en-US', {
+                maximumFractionDigits: 8
+            });
+
+        const change = Number(market.priceChangePercent);
+
+        document.getElementById('price-change').textContent =
+            (change > 0 ? '+' : '') + change.toFixed(2) + '%';
+const priceTimer = document.getElementById('price-timer');
+const priceY = candleSeries.priceToCoordinate(Number(market.lastPrice));
+
+if (priceY !== null) {
+    priceTimer.style.top = priceY + 'px';
+}
+
+priceTimer.innerHTML = `
+    <div class="price-value">$${Number(market.lastPrice).toFixed(4)}</div>
+    <div id="candle-countdown">15:00</div>
+`;
+        
+
+    } catch (error) {
+        console.error(error);
+        alert('Не удалось загрузить данные: ' + error.message);
+    }
+}
+  
+setInterval(() => {
+    changePair(selectedPair);
+}, 15000);
+changePair('SOL/USDT');
+
+function resizeTradingChart() {
+    chart.applyOptions({
+        width: chartElement.clientWidth,
+        height: chartElement.clientHeight || 550
+    });
+}
+window.addEventListener('resize', resizeTradingChart);
+</script>
+</body>
+</html>
