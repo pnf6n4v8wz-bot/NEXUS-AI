@@ -529,7 +529,56 @@ header .muted {
   padding-top: 10px;
   border-top: 1px solid #354052;
 }
+/* ===== LIVE MARKET DATA ===== */
 
+.orderbook-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px 3px;
+  font-family: monospace;
+  font-size: 10px;
+  position: relative;
+}
+
+.orderbook-row span:last-child {
+  text-align: right;
+}
+
+.orderbook-row.ask {
+  color: #ff6577;
+}
+
+.orderbook-row.bid {
+  color: #28d99a;
+}
+
+.trade-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 4px;
+  padding: 5px 2px;
+  font-family: monospace;
+  font-size: 10px;
+}
+
+.trade-row span:not(:first-child) {
+  text-align: right;
+}
+
+.trade-buy {
+  color: #28d99a;
+}
+
+.trade-sell {
+  color: #ff6577;
+}
+
+.market-data-status {
+  font-size: 10px;
+  color: #8492a8;
+  margin-top: 4px;
+}
 .trading-panel h2 {
   font-size: 13px;
   margin: 0 0 8px;
@@ -658,10 +707,10 @@ header .muted {
       <span>Цена (USDT)</span>
       <span>Количество</span>
     </div>
-
-    <div class="orderbook-asks" id="orderbook-asks">
-      <div class="orderbook-empty">Ожидание данных...</div>
-    </div>
+<div class="orderbook-spread" id="orderbook-spread-box">
+  <span id="orderbook-price">—</span>
+  <span id="orderbook-spread">Спред: —</span>
+</div>
 
     <div class="orderbook-spread">
       <span id="orderbook-price">—</span>
