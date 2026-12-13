@@ -698,7 +698,8 @@ header .muted {
   </section>
 
   <!-- RIGHT: TRADING -->
- <aside class="panel trading-panel">
+ 
+<aside class="panel trading-panel">
 
   <div class="orderbook-section">
     <h2>Стакан заявок</h2>
@@ -707,12 +708,12 @@ header .muted {
       <span>Цена (USDT)</span>
       <span>Количество</span>
     </div>
-<div class="orderbook-spread" id="orderbook-spread-box">
-  <span id="orderbook-price">—</span>
-  <span id="orderbook-spread">Спред: —</span>
-</div>
 
-    <div class="orderbook-spread">
+    <div class="orderbook-asks" id="orderbook-asks">
+      <div class="orderbook-empty">Ожидание данных...</div>
+    </div>
+
+    <div class="orderbook-spread" id="orderbook-spread-box">
       <span id="orderbook-price">—</span>
       <span id="orderbook-spread">Спред: —</span>
     </div>
@@ -828,10 +829,152 @@ const demoCandles = {
 };
 
 let selectedPair = 'SOL/USDT';
+
+let marketSocket = null;
+let marketSocketSymbol = '';
+let marketReconnectTimer = null;
+
+function connectMarketStreams(symbol) {
+    symbol = symbol.toLowerCase();
+
+    if (
+        marketSocketSymbol === symbol &&
+        marketSocket &&
+        marketSocket.readyState <= 1
+    ) {
+        return;
+    }
+
+    clearTimeout(marketReconnectTimer);
+
+    if (marketSocket) {
+        marketSocket.onclose = null;
+        marketSocket.close();
+    }
+
+    marketSocketSymbol = symbol;
+
+    const streams = `${symbol}@depth20@100ms/${symbol}@trade`;
+    const url = `wss://stream.binance.com:9443/stream?streams=${streams}`;
+
+    marketSocket = new WebSocket(url);
+
+    marketSocket.onmessage = function(event) {
+        const response = JSON.parse(event.data);
+        const data = response.data;
+
+        if (response.stream.includes('@depth')) {
+            renderOrderBook(data);
+        }
+
+        if (response.stream.includes('@trade')) {
+            renderRecentTrade(data);
+        }
+    };
+
+    marketSocket.onerror = function(error) {
+        console.error('Market WebSocket error:', error);
+    };
+
+    marketSocket.onclose = function() {
+        if (marketSocketSymbol === symbol) {
+            marketReconnectTimer = setTimeout(() => {
+                if (marketSocketSymbol === symbol) {
+                    connectMarketStreams(symbol);
+                }
+            }, 3000);
+        }
+    };
+}
+
+function renderOrderBook(data) {
+    const asksElement = document.getElementById('orderbook-asks');
+    const bidsElement = document.getElementById('orderbook-bids');
+    const priceElement = document.getElementById('orderbook-price');
+    const spreadElement = document.getElementById('orderbook-spread');
+
+    if (!asksElement || !bidsElement) return;
+
+    const asks = data.asks
+        .map(level => ({ price: Number(level[0]), qty: Number(level[1]) }))
+        .sort((a, b) => a.price - b.price)
+        .slice(0, 10);
+
+    const bids = data.bids
+        .map(level => ({ price: Number(level[0]), qty: Number(level[1]) }))
+        .sort((a, b) => b.price - a.price)
+        .slice(0, 10);
+
+    const formatPrice = value => value.toLocaleString('en-US', {
+        maximumFractionDigits: 8
+    });
+
+    const formatQty = value => value.toLocaleString('en-US', {
+        maximumFractionDigits: 4
+    });
+
+    asksElement.innerHTML = asks.map(level => `
+        <div class="orderbook-row ask">
+            <span>${formatPrice(level.price)}</span>
+            <span>${formatQty(level.qty)}</span>
+        </div>
+    `).join('');
+
+    bidsElement.innerHTML = bids.map(level => `
+        <div class="orderbook-row bid">
+            <span>${formatPrice(level.price)}</span>
+            <span>${formatQty(level.qty)}</span>
+        </div>
+    `).join('');
+
+    if (asks.length && bids.length) {
+        const bestAsk = asks[0].price;
+        const bestBid = bids[0].price;
+        const spread = bestAsk - bestBid;
+        const spreadPercent = bestBid > 0
+            ? (spread / bestBid) * 100
+            : 0;
+
+        priceElement.textContent = formatPrice((bestAsk + bestBid) / 2);
+        spreadElement.textContent =
+            `Спред: ${formatPrice(spread)} (${spreadPercent.toFixed(3)}%)`;
+    }
+}
+
+function renderRecentTrade(data) {
+    const tradesElement = document.getElementById('recent-trades');
+    if (!tradesElement) return;
+
+    const isSell = data.m;
+    const time = new Date(data.T).toLocaleTimeString('ru-RU');
+
+    const row = document.createElement('div');
+    row.className = `trade-row ${isSell ? 'trade-sell' : 'trade-buy'}`;
+
+    const price = document.createElement('span');
+    price.textContent = Number(data.p).toLocaleString('en-US', {
+        maximumFractionDigits: 8
+    });
+
+    const quantity = document.createElement('span');
+    quantity.textContent = Number(data.q).toLocaleString('en-US', {
+        maximumFractionDigits: 4
+    });
+
+    const timestamp = document.createElement('span');
+    timestamp.textContent = time;
+
+    row.append(price, quantity, timestamp);
+    tradesElement.prepend(row);
+
+    while (tradesElement.children.length > 30) {
+        tradesElement.lastElementChild.remove();
+    }
+}
 async function changePair(pair) {
     selectedPair = pair;
     const symbol = pair.replace('/', '');
-
+connectMarketStreams(symbol);
     document.getElementById('pair-name').innerHTML =
         pair + ' <span class="muted">· 15m</span>';
 
