@@ -887,21 +887,29 @@ function connectMarketStreams(symbol) {
     };
 }
 
+
 function renderOrderBook(data) {
     const asksElement = document.getElementById('orderbook-asks');
     const bidsElement = document.getElementById('orderbook-bids');
     const priceElement = document.getElementById('orderbook-price');
     const spreadElement = document.getElementById('orderbook-spread');
 
-    if (!asksElement || !bidsElement) return;
+    if (!asksElement || !bidsElement || !data.a || !data.b) return;
 
-    const asks = data.asks
-        .map(level => ({ price: Number(level[0]), qty: Number(level[1]) }))
+    // Binance: a — продавцы, b — покупатели
+    const asks = data.a
+        .map(level => ({
+            price: Number(level[0]),
+            qty: Number(level[1])
+        }))
         .sort((a, b) => a.price - b.price)
         .slice(0, 10);
 
-    const bids = data.bids
-        .map(level => ({ price: Number(level[0]), qty: Number(level[1]) }))
+    const bids = data.b
+        .map(level => ({
+            price: Number(level[0]),
+            qty: Number(level[1])
+        }))
         .sort((a, b) => b.price - a.price)
         .slice(0, 10);
 
@@ -913,13 +921,15 @@ function renderOrderBook(data) {
         maximumFractionDigits: 4
     });
 
-    asksElement.innerHTML = asks.map(level => `
+    // Продавцы: ближайшая цена к спреду располагается снизу
+    asksElement.innerHTML = asks.slice().reverse().map(level => `
         <div class="orderbook-row ask">
             <span>${formatPrice(level.price)}</span>
             <span>${formatQty(level.qty)}</span>
         </div>
     `).join('');
 
+    // Покупатели: лучшая цена располагается сверху
     bidsElement.innerHTML = bids.map(level => `
         <div class="orderbook-row bid">
             <span>${formatPrice(level.price)}</span>
@@ -935,12 +945,13 @@ function renderOrderBook(data) {
             ? (spread / bestBid) * 100
             : 0;
 
-        priceElement.textContent = formatPrice((bestAsk + bestBid) / 2);
+        priceElement.textContent =
+            formatPrice((bestAsk + bestBid) / 2);
+
         spreadElement.textContent =
             `Спред: ${formatPrice(spread)} (${spreadPercent.toFixed(3)}%)`;
     }
 }
-
 function renderRecentTrade(data) {
     const tradesElement = document.getElementById('recent-trades');
     if (!tradesElement) return;
