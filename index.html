@@ -1197,6 +1197,27 @@
     align-items: flex-start;
   }
 
+  /* NEXUS Strategy Lab form controls */
+  #view-strategy .input-field {
+    background: var(--bg-terminal); color: var(--ink-primary);
+    border: 1px solid var(--border-panel); border-radius: 7px;
+    padding: 10px 11px; font: 12px/1.45 var(--font-sans); outline: none;
+  }
+  #view-strategy .input-field:focus { border-color: var(--accent, #8b70d6); }
+  #view-strategy .input-field::placeholder { color: var(--ink-dim); }
+  #view-strategy .primary-btn, #view-strategy .secondary-btn {
+    border-radius: 7px; padding: 9px 13px; font-size: 11.5px;
+    font-weight: 600; cursor: pointer; border: 1px solid var(--border-panel);
+  }
+  #view-strategy .primary-btn { background: #7657c8; color: #fff; border-color: #7657c8; }
+  #view-strategy .secondary-btn { background: var(--bg-panel); color: var(--ink-primary); }
+  #view-strategy .badge { font-size: 10px; padding: 5px 8px; border-radius: 5px; }
+  @media (max-width: 760px) {
+    #view-strategy .page-header { align-items: flex-start; gap: 10px; flex-direction: column; }
+    #view-strategy .section-panel > div[style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+    #view-strategy .grid-3 { grid-template-columns: 1fr; }
+  }
+
   /* ================= SECONDARY VIEWS (AI, STRATEGY, JOURNAL, PORTFOLIO, SETTINGS) ================= */
   .page-view {
     width: 100%;
@@ -1446,7 +1467,7 @@
       <nav class="nav-links" aria-label="Primary Navigation">
         <button class="nav-btn active" data-view="terminal">Terminal</button>
         <button class="nav-btn" data-view="ai">AI Analysis</button>
-        <button class="nav-btn" data-view="strategy">Strategy Analyzer</button>
+        <button class="nav-btn" data-view="strategy">Strategy Lab</button>
         <button class="nav-btn" data-view="journal">Trading Journal</button>
         <button class="nav-btn" data-view="portfolio">Portfolio</button>
         <button class="nav-btn" data-view="settings">Settings</button>
@@ -1840,47 +1861,77 @@
       </div>
     </section>
 
-    <!-- ==================== 3. STRATEGY ANALYZER VIEW ==================== -->
+    <!-- ==================== 3. NEXUS STRATEGY LAB ==================== -->
     <section class="view" id="view-strategy">
       <div class="page-view">
         <div class="page-header">
           <div>
-            <h1 class="page-title">Strategy Analyzer</h1>
-            <p class="page-sub">Simulated performance metrics for 4H Structure Breakout + VWAP Retest strategy.</p>
+            <h1 class="page-title">NEXUS Strategy Lab</h1>
+            <p class="page-sub">Загрузка, формализация и последующая проверка торговых стратегий.</p>
           </div>
-          <div class="sim-badge"><span class="sim-dot"></span><span>SIMULATED BACKTEST DATA</span></div>
+          <div class="sim-badge"><span class="sim-dot"></span><span>РАЗБОР ПРАВИЛ · БЭКТЕСТ ПОЗЖЕ</span></div>
         </div>
 
-        <div class="grid-5" style="margin-bottom:16px;">
-          <div class="metric-tile">
-            <span class="metric-label">Win Rate</span>
-            <span class="metric-val green">64.8%</span>
+        <div class="section-panel" style="padding:18px; margin-bottom:16px;">
+          <div class="section-title"><span>01 · Источник стратегии</span><span class="muted" style="font-size:11px;">Черновик хранится в этой вкладке браузера</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;">
+            <div>
+              <label class="metric-label" for="strategyName">Название стратегии</label>
+              <input id="strategyName" class="input-field" type="text" placeholder="Например: EMA + VWAP pullback" style="width:100%;margin-top:6px;">
+            </div>
+            <div>
+              <label class="metric-label" for="strategySource">Откуда стратегия</label>
+              <select id="strategySource" class="input-field" style="width:100%;margin-top:6px;">
+                <option>YouTube / видео</option><option>Сайт или статья</option><option>Pine Script</option><option>PDF / DOC</option><option>Мои собственные правила</option>
+              </select>
+            </div>
           </div>
-          <div class="metric-tile">
-            <span class="metric-label">Profit Factor</span>
-            <span class="metric-val violet">2.34</span>
+          <div style="margin-top:14px;">
+            <label class="metric-label" for="strategyUrl">Ссылка на видео или источник (если есть)</label>
+            <input id="strategyUrl" class="input-field" type="url" placeholder="https://..." style="width:100%;margin-top:6px;">
           </div>
-          <div class="metric-tile">
-            <span class="metric-label">Avg Risk / Reward</span>
-            <span class="metric-val">1 : 2.18</span>
+          <div style="margin-top:14px;">
+            <label class="metric-label" for="strategyFile">Файл стратегии (пока доступны текстовые форматы и Pine Script)</label>
+            <input id="strategyFile" type="file" accept=".txt,.pine,.md,.csv,.json,.log" style="display:block;margin-top:8px;color:var(--ink-secondary);font-size:12px;">
+            <div id="strategyFileStatus" class="muted" style="font-size:11px;margin-top:6px;">PDF/DOCX и извлечение текста из видео подключим отдельным этапом.</div>
           </div>
-          <div class="metric-tile">
-            <span class="metric-label">Max Drawdown</span>
-            <span class="metric-val red">-6.42%</span>
+          <div style="margin-top:14px;">
+            <label class="metric-label" for="strategyRules">Описание стратегии / Pine Script / расшифровка правил</label>
+            <textarea id="strategyRules" class="input-field" rows="8" placeholder="Вставь сюда правила стратегии. Например:&#10;1. Таймфрейм: 15 минут.&#10;2. Вход в SHORT: ...&#10;3. Stop Loss: ...&#10;4. Take Profit: ...&#10;5. Условия отмены сигнала: ..." style="width:100%;margin-top:6px;resize:vertical;line-height:1.55;"></textarea>
           </div>
-          <div class="metric-tile">
-            <span class="metric-label">Total Trades</span>
-            <span class="metric-val">142</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+            <button class="primary-btn" id="strategySaveDraft" type="button">Сохранить черновик</button>
+            <button class="secondary-btn" id="strategyClearDraft" type="button">Очистить форму</button>
           </div>
+          <div id="strategyDraftStatus" class="muted" style="font-size:11px;margin-top:10px;">Стратегия ещё не сохранена.</div>
         </div>
 
-        <div class="section-panel">
-          <div class="section-title">
-            <span>Cumulative Strategy Equity Curve (Simulated)</span>
-            <span class="mono green" style="font-size:13px;">+$18,250.40 (+60.8%)</span>
+        <div class="section-panel" style="padding:18px;margin-bottom:16px;">
+          <div class="section-title"><span>02 · Формализация правил</span><span class="muted" style="font-size:11px;">Заполняем только то, что действительно известно</span></div>
+          <p class="muted" style="font-size:11.5px;line-height:1.5;margin:10px 0 14px;">Неясные условия нельзя додумывать за автора. Если правило не указано, оставь поле пустым — позже NEXUS AI запросит уточнение или проверит несколько отдельных трактовок.</p>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">
+            <div><label class="metric-label" for="ruleTimeframe">Таймфрейм</label><input id="ruleTimeframe" class="input-field" placeholder="Например: 15m" style="width:100%;margin-top:5px;"></div>
+            <div><label class="metric-label" for="ruleDirection">Направление</label><select id="ruleDirection" class="input-field" style="width:100%;margin-top:5px;"><option value="">Не указано</option><option>LONG</option><option>SHORT</option><option>LONG и SHORT</option></select></div>
+            <div><label class="metric-label" for="ruleEntry">Условие входа</label><textarea id="ruleEntry" class="input-field" rows="3" placeholder="Точное условие..." style="width:100%;margin-top:5px;"></textarea></div>
+            <div><label class="metric-label" for="ruleExit">Условие выхода</label><textarea id="ruleExit" class="input-field" rows="3" placeholder="Точное условие..." style="width:100%;margin-top:5px;"></textarea></div>
+            <div><label class="metric-label" for="ruleStop">Stop Loss</label><textarea id="ruleStop" class="input-field" rows="2" placeholder="Где и как ставится стоп..." style="width:100%;margin-top:5px;"></textarea></div>
+            <div><label class="metric-label" for="ruleTarget">Take Profit</label><textarea id="ruleTarget" class="input-field" rows="2" placeholder="Фиксированный TP, RR, трейлинг..." style="width:100%;margin-top:5px;"></textarea></div>
+            <div><label class="metric-label" for="ruleIndicators">Индикаторы и параметры</label><textarea id="ruleIndicators" class="input-field" rows="2" placeholder="EMA 20/50, VWAP..." style="width:100%;margin-top:5px;"></textarea></div>
+            <div><label class="metric-label" for="ruleRisk">Риск и ограничения</label><textarea id="ruleRisk" class="input-field" rows="2" placeholder="Риск на сделку, лимит убытка..." style="width:100%;margin-top:5px;"></textarea></div>
           </div>
-          <div style="height:320px; width:100%; position:relative;">
-            <canvas id="strategyChart" style="width:100%; height:100%; display:block;"></canvas>
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="secondary-btn" id="strategyBuildSpec" type="button">Сформировать карточку правил</button>
+          </div>
+          <pre id="strategySpecOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg-terminal);border:1px solid var(--border-panel);border-radius:8px;padding:12px;margin-top:12px;color:var(--ink-secondary);font:11px/1.6 var(--font-mono);">Карточка правил ещё не сформирована.</pre>
+        </div>
+
+        <div class="section-panel" style="padding:18px;">
+          <div class="section-title"><span>03 · Проверка и бэктест</span><span class="badge" style="background:rgba(220,170,70,.12);color:#d6ad61;">ЕЩЁ НЕ ЗАПУЩЕН</span></div>
+          <p class="muted" style="font-size:12px;line-height:1.6;margin:12px 0;">Результаты Win Rate, Profit Factor, Drawdown и Expectancy появятся только после подключения настоящего движка тестирования и исторических данных. Сейчас никаких фиктивных показателей не показываем.</p>
+          <div class="grid-3">
+            <div class="metric-tile"><span class="metric-label">Исторические данные</span><span class="metric-val" style="font-size:14px;">Не подключены</span></div>
+            <div class="metric-tile"><span class="metric-label">Комиссии / проскальзывание</span><span class="metric-val" style="font-size:14px;">Не рассчитаны</span></div>
+            <div class="metric-tile"><span class="metric-label">Out-of-sample проверка</span><span class="metric-val" style="font-size:14px;">Не запускалась</span></div>
           </div>
         </div>
       </div>
@@ -2781,8 +2832,10 @@
     ctx.fillText(fmtPrice(last.close, state.activePair.dec), w - padR + 6, lastY + 4);
 
     // Countdown timer directly below price marker
-    const mins = String(Math.floor(state.countdownSec / 60)).padStart(2, '0');
-    const secs = String(state.countdownSec % 60).padStart(2, '0');
+    const candleCloseMs = last.closeTime || (last.time * 1000 + timeframeMs(state.timeframe));
+    const countdownSec = Math.max(0, Math.ceil((candleCloseMs - Date.now()) / 1000));
+    const mins = String(Math.floor(countdownSec / 60)).padStart(2, '0');
+    const secs = String(countdownSec % 60).padStart(2, '0');
     ctx.fillStyle = '#141115';
     ctx.fillRect(w - padR + 2, lastY + 11, padR - 4, 16);
     ctx.strokeStyle = '#221e23';
@@ -3012,9 +3065,10 @@
     showToast('Trading Guard risk rules updated.');
   });
 
-  // ================= LIVE SIMULATED TICK & COUNTDOWN =================
+  // ================= LIVE CHART CLOCK =================
+  // Candle countdown is derived from Binance candle closeTime in drawChart().
   setInterval(() => {
-    state.countdownSec = state.countdownSec > 1 ? state.countdownSec - 1 : 15 * 60;
+    if (document.getElementById('view-terminal')?.classList.contains('active')) drawChart();
   }, 1000);
 
   window.addEventListener('resize', () => {
@@ -3029,12 +3083,17 @@
   const BINANCE_WS = 'wss://stream.binance.com:9443/stream?streams=';
   let liveSocket = null;
   let liveSocketKey = '';
+  let liveStreamInterval = '';
   let liveReconnectTimer = null;
   let liveRequestId = 0;
   let liveLastPrice = null;
 
   function binanceInterval(tf) {
     return ({'1m':'1m','5m':'5m','15m':'15m','1H':'1h','4H':'4h','1D':'1d'})[tf] || '4h';
+  }
+
+  function timeframeMs(tf) {
+    return ({'1m':60000,'5m':300000,'15m':900000,'1H':3600000,'4H':14400000,'1D':86400000})[tf] || 14400000;
   }
 
   function setLiveStatus(text, ok) {
@@ -3074,6 +3133,38 @@
     if (document.getElementById('view-terminal').classList.contains('active')) drawChart();
   }
 
+  // Apply Binance kline WebSocket updates to the candle series.
+  // This creates the next candle automatically when the exchange starts a new interval.
+  function upsertLiveKline(k) {
+    if (!k || !state.candles) return;
+    const candle = {
+      time: Math.floor(Number(k.t) / 1000),
+      closeTime: Number(k.T),
+      open: Number(k.o),
+      high: Number(k.h),
+      low: Number(k.l),
+      close: Number(k.c),
+      vol: Number(k.v)
+    };
+    if (![candle.time, candle.closeTime, candle.open, candle.high, candle.low, candle.close, candle.vol].every(Number.isFinite)) return;
+
+    const last = state.candles[state.candles.length - 1];
+    if (last && last.time === candle.time) {
+      // Update the currently forming candle, or finalize it when k.x is true.
+      state.candles[state.candles.length - 1] = candle;
+    } else if (!last || candle.time > last.time) {
+      // A new interval has started. Append it without reloading the page.
+      state.candles.push(candle);
+      if (state.candles.length > 120) state.candles.shift();
+    } else {
+      // Ignore out-of-order updates for candles older than the current one.
+      return;
+    }
+
+    state.activePair.price = candle.close;
+    if (document.getElementById('view-terminal')?.classList.contains('active')) drawChart();
+  }
+
   function renderLiveBook(data) {
     const asksRaw = data.asks || data.a || [];
     const bidsRaw = data.bids || data.b || [];
@@ -3085,15 +3176,19 @@
       .filter(x => x.price > 0 && x.qty > 0).sort((a,b) => a.price-b.price).slice(0,10);
     const bids = bidsRaw.map(x => ({price:Number(x[0]), qty:Number(x[1])}))
       .filter(x => x.price > 0 && x.qty > 0).sort((a,b) => b.price-a.price).slice(0,10);
-    const askTotal = asks.reduce((s,x)=>s+x.qty,0) || 1;
-    const bidTotal = bids.reduce((s,x)=>s+x.qty,0) || 1;
-    asksEl.innerHTML = asks.slice().reverse().map(x => {
+    const askTotal = asks.reduce((sum, level) => sum + level.qty, 0) || 1;
+    const bidTotal = bids.reduce((sum, level) => sum + level.qty, 0) || 1;
+    let askCum = 0;
+    const asksWithCum = asks.map(level => ({...level, cum: (askCum += level.qty)}));
+    let bidCum = 0;
+    const bidsWithCum = bids.map(level => ({...level, cum: (bidCum += level.qty)}));
+    asksEl.innerHTML = asksWithCum.slice().reverse().map(x => {
       const pct = Math.max(2, x.qty / askTotal * 100);
-      return `<div class="ob-row"><div class="ob-depth ask" style="width:${pct}%"></div><span class="red">${fmtPrice(x.price,state.activePair.dec)}</span><span>${x.qty.toFixed(4)}</span><span>${(x.qty).toFixed(4)}</span></div>`;
+      return `<div class="ob-row"><div class="ob-depth ask" style="width:${pct}%"></div><span class="red">${fmtPrice(x.price,state.activePair.dec)}</span><span>${x.qty.toFixed(4)}</span><span>${x.cum.toFixed(4)}</span></div>`;
     }).join('');
-    bidsEl.innerHTML = bids.map(x => {
+    bidsEl.innerHTML = bidsWithCum.map(x => {
       const pct = Math.max(2, x.qty / bidTotal * 100);
-      return `<div class="ob-row"><div class="ob-depth bid" style="width:${pct}%"></div><span class="green">${fmtPrice(x.price,state.activePair.dec)}</span><span>${x.qty.toFixed(4)}</span><span>${x.qty.toFixed(4)}</span></div>`;
+      return `<div class="ob-row"><div class="ob-depth bid" style="width:${pct}%"></div><span class="green">${fmtPrice(x.price,state.activePair.dec)}</span><span>${x.qty.toFixed(4)}</span><span>${x.cum.toFixed(4)}</span></div>`;
     }).join('');
     if (asks.length && bids.length) {
       const spread = asks[0].price - bids[0].price;
@@ -3136,7 +3231,7 @@
       const [klines, ticker, depth] = await Promise.all([kRes.json(), tRes.json(), dRes.json()]);
       if (requestId !== liveRequestId) return;
       state.candles = klines.map(k => ({
-        time: Math.floor(Number(k[0])/1000),
+        time: Math.floor(Number(k[0])/1000), closeTime: Number(k[6]),
         open:Number(k[1]), high:Number(k[2]), low:Number(k[3]), close:Number(k[4]), vol:Number(k[5])
       }));
       pair.price = Number(ticker.lastPrice);
@@ -3149,42 +3244,122 @@
       document.getElementById('hdrFunding').textContent = 'N/A · SPOT';
       drawChart();
       renderWatchlist();
-      connectLiveStreams(symbol);
+      connectLiveStreams(symbol, interval);
       setLiveStatus('BINANCE SPOT · LIVE', true);
     } catch (err) {
+      if (requestId !== liveRequestId) return;
       console.error('Binance market data:', err);
       setLiveStatus('НЕТ СВЯЗИ С BINANCE', false);
       showToast('Не удалось загрузить рыночные данные: ' + err.message, 'error');
     }
   }
 
-  function connectLiveStreams(symbol) {
-    if (liveSocketKey === symbol && liveSocket && liveSocket.readyState <= 1) return;
+  function connectLiveStreams(symbol, interval) {
+    const streamKey = symbol + ':' + interval;
+    if (liveSocketKey === streamKey && liveSocket && liveSocket.readyState <= 1) return;
     clearTimeout(liveReconnectTimer);
     if (liveSocket) { liveSocket.onclose = null; liveSocket.close(); }
-    liveSocketKey = symbol;
-    const streams = `${symbol.toLowerCase()}@depth20@100ms/${symbol.toLowerCase()}@trade/${symbol.toLowerCase()}@ticker`;
-    liveSocket = new WebSocket(BINANCE_WS + streams);
+    liveSocketKey = streamKey;
+    liveStreamInterval = interval;
+    const streams = `${symbol.toLowerCase()}@depth20@100ms/${symbol.toLowerCase()}@trade/${symbol.toLowerCase()}@ticker/${symbol.toLowerCase()}@kline_${interval}`;
+    try {
+      liveSocket = new WebSocket(BINANCE_WS + streams);
+    } catch (err) {
+      setLiveStatus('ОШИБКА WEBSOCKET', false);
+      console.error('Binance WebSocket:', err);
+      return;
+    }
     liveSocket.onopen = () => setLiveStatus('BINANCE SPOT · LIVE', true);
     liveSocket.onmessage = event => {
       let msg;
       try { msg = JSON.parse(event.data); } catch (_) { return; }
       if (!msg || !msg.stream || !msg.data) return;
-      if (liveSocketKey !== symbol || state.activePair.base + 'USDT' !== symbol) return;
+      if (liveSocketKey !== streamKey || state.activePair.base + 'USDT' !== symbol) return;
       if (msg.stream.includes('@depth')) renderLiveBook(msg.data);
       else if (msg.stream.includes('@trade')) renderLiveTrade(msg.data);
+      else if (msg.stream.includes('@kline_')) upsertLiveKline(msg.data.k);
       else if (msg.stream.includes('@ticker')) updateLiveTicker(msg.data);
     };
     liveSocket.onerror = () => setLiveStatus('ОШИБКА ПОТОКА', false);
     liveSocket.onclose = () => {
-      if (liveSocketKey === symbol) {
+      if (liveSocketKey === streamKey) {
         setLiveStatus('ПЕРЕПОДКЛЮЧЕНИЕ…', false);
         liveReconnectTimer = setTimeout(() => {
-          if (liveSocketKey === symbol) connectLiveStreams(symbol);
+          if (liveSocketKey === streamKey) connectLiveStreams(symbol, interval);
         }, 3000);
       }
     };
   }
+
+
+  // ================= NEXUS STRATEGY LAB =================
+  const strategyFieldIds = ['strategyName','strategySource','strategyUrl','strategyRules','ruleTimeframe','ruleDirection','ruleEntry','ruleExit','ruleStop','ruleTarget','ruleIndicators','ruleRisk'];
+  const strategyField = id => document.getElementById(id);
+  const strategyRead = id => strategyField(id)?.value?.trim() || '';
+  const strategySetStatus = (message) => {
+    const el = strategyField('strategyDraftStatus');
+    if (el) el.textContent = message;
+  };
+
+  strategyField('strategyFile')?.addEventListener('change', async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const status = strategyField('strategyFileStatus');
+    const supported = /\.(txt|pine|md|csv|json|log)$/i.test(file.name);
+    if (!supported) {
+      status.textContent = 'Этот формат пока не читается в браузере. Вставь текст правил вручную; PDF/DOCX-парсер добавим отдельно.';
+      return;
+    }
+    try {
+      const content = await file.text();
+      strategyField('strategyRules').value = content;
+      status.textContent = `Загружен файл: ${file.name} · ${(file.size/1024).toFixed(1)} KB`;
+    } catch (err) {
+      status.textContent = 'Не удалось прочитать файл: ' + err.message;
+    }
+  });
+
+  strategyField('strategySaveDraft')?.addEventListener('click', () => {
+    const draft = Object.fromEntries(strategyFieldIds.map(id => [id, strategyRead(id)]));
+    try {
+      localStorage.setItem('nexusStrategyLabDraft', JSON.stringify(draft));
+      strategySetStatus('Черновик сохранён в локальном хранилище этого браузера.');
+      showToast('Черновик стратегии сохранён.');
+    } catch (err) {
+      strategySetStatus('Не удалось сохранить черновик: ' + err.message);
+    }
+  });
+
+  strategyField('strategyClearDraft')?.addEventListener('click', () => {
+    strategyFieldIds.forEach(id => { const el = strategyField(id); if (el) el.value = ''; });
+    if (strategyField('strategyFile')) strategyField('strategyFile').value = '';
+    strategyField('strategyFileStatus').textContent = 'Файл не выбран.';
+    strategyField('strategySpecOutput').textContent = 'Карточка правил ещё не сформирована.';
+    strategySetStatus('Форма очищена. Ранее сохранённый черновик в браузере не удалён.');
+  });
+
+  strategyField('strategyBuildSpec')?.addEventListener('click', () => {
+    const labels = [
+      ['Название','strategyName'],['Источник','strategySource'],['Ссылка','strategyUrl'],
+      ['Таймфрейм','ruleTimeframe'],['Направление','ruleDirection'],['Вход','ruleEntry'],
+      ['Выход','ruleExit'],['Stop Loss','ruleStop'],['Take Profit','ruleTarget'],
+      ['Индикаторы','ruleIndicators'],['Риск и ограничения','ruleRisk']
+    ];
+    const lines = labels.map(([label,id]) => `${label}: ${strategyRead(id) || 'НЕ УКАЗАНО'}`);
+    lines.push('', 'Исходное описание:', strategyRead('strategyRules') || 'НЕ ДОБАВЛЕНО');
+    lines.push('', 'Статус: черновая формализация. Это не AI-анализ и не результат бэктеста.');
+    strategyField('strategySpecOutput').textContent = lines.join('\n');
+    showToast('Карточка правил сформирована.');
+  });
+
+  try {
+    const savedDraft = JSON.parse(localStorage.getItem('nexusStrategyLabDraft') || 'null');
+    if (savedDraft) strategyFieldIds.forEach(id => {
+      const el = strategyField(id);
+      if (el && typeof savedDraft[id] === 'string') el.value = savedDraft[id];
+    });
+    if (savedDraft) strategySetStatus('Загружен ранее сохранённый черновик из этого браузера.');
+  } catch (_) {}
 
   // ================= INIT =================
   selectPair(PAIRS[0]);
