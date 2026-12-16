@@ -1920,7 +1920,41 @@
             <div><label class="metric-label" for="ruleRisk">Риск и ограничения</label><textarea id="ruleRisk" class="input-field" rows="2" placeholder="Риск на сделку, лимит убытка..." style="width:100%;margin-top:5px;"></textarea></div>
           </div>
           <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="secondary-btn" id="strategyBuildSpec" type="button">Сформировать карточку правил</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+  <button class="secondary-btn" id="strategyBuildSpec" type="button">
+    Сформировать карточку правил
+  </button>
+
+  <button class="primary-btn" id="strategyPrecheck" type="button">
+    Проверить полноту правил
+  </button>
+<button class="primary-btn" id="strategyAnalyze" type="button">
+    Анализировать стратегию
+</button>
+  <button class="secondary-btn" id="strategyExportJson" type="button">
+    Экспорт JSON
+  </button>
+</div>
+<div id="strategyPrecheckPanel" class="metric-tile"
+     style="margin-top:12px;display:none;">
+  <div class="metric-label">Предварительная проверка</div>
+  <div id="strategyPrecheckSummary"
+       style="font-size:13px;margin-top:7px;"></div>
+  <ul id="strategyPrecheckList"
+      style="margin:8px 0 0 18px;font-size:11px;line-height:1.7;">
+  </ul>
+</div>
+<div id="strategyAnalysisPanel" class="metric-tile"
+     style="margin-top:12px;display:none;">
+  <div class="metric-label">NEXUS Strategy Intelligence</div>
+
+  <div id="strategyAnalysisSummary"
+       style="font-size:13px;margin-top:8px;"></div>
+
+  <ul id="strategyAnalysisList"
+      style="margin:8px 0 0 18px;font-size:11px;line-height:1.8;">
+  </ul>
+</div>
           </div>
           <pre id="strategySpecOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg-terminal);border:1px solid var(--border-panel);border-radius:8px;padding:12px;margin-top:12px;color:var(--ink-secondary);font:11px/1.6 var(--font-mono);">Карточка правил ещё не сформирована.</pre>
         </div>
@@ -3338,20 +3372,239 @@
     strategySetStatus('Форма очищена. Ранее сохранённый черновик в браузере не удалён.');
   });
 
-  strategyField('strategyBuildSpec')?.addEventListener('click', () => {
-    const labels = [
-      ['Название','strategyName'],['Источник','strategySource'],['Ссылка','strategyUrl'],
-      ['Таймфрейм','ruleTimeframe'],['Направление','ruleDirection'],['Вход','ruleEntry'],
-      ['Выход','ruleExit'],['Stop Loss','ruleStop'],['Take Profit','ruleTarget'],
-      ['Индикаторы','ruleIndicators'],['Риск и ограничения','ruleRisk']
-    ];
-    const lines = labels.map(([label,id]) => `${label}: ${strategyRead(id) || 'НЕ УКАЗАНО'}`);
-    lines.push('', 'Исходное описание:', strategyRead('strategyRules') || 'НЕ ДОБАВЛЕНО');
-    lines.push('', 'Статус: черновая формализация. Это не AI-анализ и не результат бэктеста.');
-    strategyField('strategySpecOutput').textContent = lines.join('\n');
-    showToast('Карточка правил сформирована.');
+  // Формирование структурированной спецификации стратегии
+const buildStrategySpec = () => ({
+  schemaVersion: 1,
+  createdAt: new Date().toISOString(),
+  name: strategyRead('strategyName'),
+  sourceType: strategyRead('strategySource'),
+  sourceUrl: strategyRead('strategyUrl'),
+  timeframe: strategyRead('ruleTimeframe'),
+  direction: strategyRead('ruleDirection'),
+  entry: strategyRead('ruleEntry'),
+  exit: strategyRead('ruleExit'),
+  stopLoss: strategyRead('ruleStop'),
+  takeProfit: strategyRead('ruleTarget'),
+  indicators: strategyRead('ruleIndicators'),
+  riskRules: strategyRead('ruleRisk'),
+  originalDescription: strategyRead('strategyRules'),
+  status: 'draft_unverified',
+  note: 'Это структурированные пользовательские данные. AI-анализ и бэктест не выполнялись.'
+});
+
+// Кнопка формирования карточки
+strategyField('strategyBuildSpec')?.addEventListener('click', () => {
+  const spec = buildStrategySpec();
+
+  const labels = [
+    ['Название', spec.name],
+    ['Источник', spec.sourceType],
+    ['Ссылка', spec.sourceUrl],
+    ['Таймфрейм', spec.timeframe],
+    ['Направление', spec.direction],
+    ['Вход', spec.entry],
+    ['Выход', spec.exit],
+    ['Stop Loss', spec.stopLoss],
+    ['Take Profit', spec.takeProfit],
+    ['Индикаторы', spec.indicators],
+    ['Риск', spec.riskRules]
+  ];
+
+  const lines = labels.map(
+    ([label, value]) => `${label}: ${value || 'НЕ УКАЗАНО'}`
+  );
+
+  lines.push(
+    '',
+    'Исходное описание:',
+    spec.originalDescription || 'НЕ ДОБАВЛЕНО',
+    '',
+    'Статус: черновик, не проверен.'
+  );
+
+  strategyField('strategySpecOutput').textContent =
+    lines.join('\n');
+
+  showToast('Карточка правил сформирована.');
+});
+
+// Проверка полноты правил
+strategyField('strategyPrecheck')?.addEventListener('click', () => {
+  const spec = buildStrategySpec();
+
+  const checks = [
+    ['Таймфрейм указан', !!spec.timeframe],
+    ['Направление сделки указано', !!spec.direction],
+    ['Условие входа описано', !!spec.entry],
+    ['Условие выхода описано', !!spec.exit],
+    ['Stop Loss описан', !!spec.stopLoss],
+    ['Take Profit описан', !!spec.takeProfit],
+    ['Индикаторы указаны', !!spec.indicators],
+    ['Ограничения риска указаны', !!spec.riskRules],
+    ['Исходные правила приложены', !!spec.originalDescription]
+  ];
+
+  const missing = checks
+    .filter(([, completed]) => !completed)
+    .map(([label]) => label);
+
+  const vagueWords = [
+    'сильный',
+    'слабый',
+    'быстро',
+    'медленно',
+    'подтверждение',
+    'хороший',
+    'плохой',
+    'по ситуации',
+    'примерно',
+    'обычно'
+  ];
+
+  const sourceText = [
+    spec.originalDescription,
+    spec.entry,
+    spec.exit,
+    spec.stopLoss,
+    spec.takeProfit
+  ].join(' ').toLowerCase();
+
+  const vagueFound = vagueWords.filter(
+    word => sourceText.includes(word)
+  );
+
+  strategyField('strategyPrecheckPanel').style.display = 'block';
+
+  strategyField('strategyPrecheckSummary').textContent =
+    `Не заполнено пунктов: ${missing.length}. ` +
+    `Расплывчатых формулировок: ${vagueFound.length}. ` +
+    'Это проверка полноты, а не прибыльности стратегии.';
+
+  const list = strategyField('strategyPrecheckList');
+  list.innerHTML = '';
+
+  const messages = [
+    ...missing.map(item => `Не указано: ${item}.`),
+    ...vagueFound.map(
+      word => `Формулировка «${word}» требует точного определения.`
+    )
+  ];
+
+  if (messages.length === 0) {
+    messages.push(
+      'Основные поля заполнены. Проверь правила вручную перед тестированием.'
+    );
+  }
+
+  messages.forEach(message => {
+    const li = document.createElement('li');
+    li.textContent = message;
+    list.appendChild(li);
+  });
+});
+// NEXUS Strategy Intelligence — предварительный анализ правил
+strategyField('strategyAnalyze')?.addEventListener('click', () => {
+  const spec = buildStrategySpec();
+
+  const issues = [];
+  const questions = [];
+  const text = [
+    spec.originalDescription,
+    spec.entry,
+    spec.exit,
+    spec.stopLoss,
+    spec.takeProfit
+  ].join(' ').toLowerCase();
+
+  if (!spec.entry) {
+    issues.push('Не определено точное условие входа.');
+    questions.push('Какое конкретное событие открывает сделку?');
+  }
+
+  if (!spec.exit) {
+    issues.push('Не определено условие закрытия сделки.');
+    questions.push('Когда стратегия закрывает позицию?');
+  }
+
+  if (!spec.stopLoss) {
+    issues.push('Не описан Stop Loss.');
+    questions.push('Где стратегия признаёт торговый сценарий ошибочным?');
+  }
+
+  if (!spec.takeProfit) {
+    issues.push('Не описан Take Profit.');
+    questions.push('Как фиксируется прибыль?');
+  }
+
+  if (!spec.timeframe) {
+    issues.push('Не задан рабочий таймфрейм.');
+    questions.push('На каком таймфрейме искать вход?');
+  }
+
+  if (!spec.direction) {
+    issues.push('Не выбрано направление торговли.');
+    questions.push('Стратегия предназначена для LONG, SHORT или обоих направлений?');
+  }
+
+  if (/stop loss.*(?:ниже|выше)|(?:ниже|выше).*stop loss/.test(text)) {
+    issues.push('Проверь точное положение Stop Loss относительно направления сделки.');
+  }
+
+  const panel = strategyField('strategyAnalysisPanel');
+  const summary = strategyField('strategyAnalysisSummary');
+  const list = strategyField('strategyAnalysisList');
+
+  panel.style.display = 'block';
+  list.innerHTML = '';
+
+  summary.textContent = issues.length
+    ? `Найдены недостающие условия: ${issues.length}. Стратегия пока не полностью формализована.`
+    : 'Основные условия заполнены. Это не подтверждает прибыльность стратегии и не заменяет бэктест.';
+
+  const results = [
+    ...issues.map(item => `Проблема: ${item}`),
+    ...questions.map(item => `Вопрос: ${item}`)
+  ];
+
+  if (!results.length) {
+    results.push('Очевидных пропусков не найдено. Следующий этап — проверка логики и исторический бэктест.');
+  }
+
+  results.forEach(item => {
+    const li = document.createElement('li');
+    li.textContent = item;
+    list.appendChild(li);
   });
 
+  showToast('Предварительный анализ завершён.');
+});
+// Экспорт спецификации в JSON
+strategyField('strategyExportJson')?.addEventListener('click', () => {
+  const spec = buildStrategySpec();
+
+  const blob = new Blob(
+    [JSON.stringify(spec, null, 2)],
+    { type: 'application/json' }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  const fileName = (spec.name || 'nexus-strategy')
+    .toLowerCase()
+    .replace(/[^a-z0-9а-яё_-]+/gi, '-');
+
+  link.href = url;
+  link.download = `${fileName}.json`;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  URL.revokeObjectURL(url);
+
+  showToast('JSON-спецификация экспортирована.');
+})
   try {
     const savedDraft = JSON.parse(localStorage.getItem('nexusStrategyLabDraft') || 'null');
     if (savedDraft) strategyFieldIds.forEach(id => {
