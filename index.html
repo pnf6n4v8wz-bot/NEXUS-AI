@@ -4204,6 +4204,159 @@ strategyField('strategyExportJson')?.addEventListener('click', () => {
 
   showToast('JSON-спецификация экспортирована.');
 });
+
+// ============== ИМПОРТ СТРАТЕГИИ ИЗ JSON ==============
+
+const importButton = strategyField('strategyImportJson');
+const importInput = strategyField('strategyImportFile');
+
+importButton?.addEventListener('click', () => {
+  importInput?.click();
+});
+
+importInput?.addEventListener('change', async (event) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  try {
+    const rawText = await file.text();
+    const imported = JSON.parse(rawText);
+
+    // Проверяем поддержку схемы
+    const version = Number(imported.schemaVersion);
+
+    if (![2, 3].includes(version)) {
+      throw new Error('Поддерживаются только JSON схемы v2 и v3.');
+    }
+
+    if (!imported || typeof imported !== 'object' ||
+        Array.isArray(imported)) {
+      throw new Error('Некорректная структура файла.');
+    }
+
+    const rules = imported.rules || imported.legacy || {};
+    const source = imported.source || {};
+    const legacy = imported.legacy || {};
+    const testing = imported.testing || {};
+
+    if (!imported.name && !legacy.direction &&
+        !rules.direction && !rules.entry) {
+      throw new Error('В файле не обнаружены данные стратегии.');
+    }
+
+    const safeString = value =>
+      typeof value === 'string' ? value : '';
+
+    const qualitative =
+      testing.qualitative ||
+      rules.qualitativeCriteria ||
+      {};
+
+    const quantitative =
+      testing.quantitative || {};
+
+    const activeMode =
+      testing.activeMode === 'quantitative'
+        ? 'quantitative'
+        : 'qualitative';
+
+    // Формируем черновик основных полей
+    const draft = {
+      strategyName: safeString(imported.name),
+      strategySource: safeString(
+        source.type || legacy.sourceType
+      ),
+      strategyClass: safeString(
+        imported.classification?.strategyClass
+      ) || 'custom',
+      strategyUrl: safeString(
+        source.url || legacy.sourceUrl
+      ),
+      strategyRules: safeString(
+        imported.originalDescription
+      ),
+      ruleTimeframe: safeString(
+        rules.timeframe || legacy.timeframe
+      ),
+      ruleDirection: safeString(
+        rules.direction ||
+        imported.classification?.direction ||
+        legacy.direction
+      ),
+      ruleEntry: safeString(rules.entry || legacy.entry),
+      ruleExit: safeString(rules.exit || legacy.exit),
+      ruleStop: safeString(
+        rules.stopLoss || legacy.stopLoss
+      ),
+      ruleTarget: safeString(
+        rules.takeProfit || legacy.takeProfit
+      ),
+      ruleIndicators: safeString(
+        rules.indicators || legacy.indicators
+      ),
+      ruleRisk: safeString(
+        rules.riskRules || legacy.riskRules
+      )
+    };
+
+    // Не перезаписываем текущую стратегию без согласия
+    const strategyName = draft.strategyName || file.name;
+
+    if (!confirm(
+      `Импортировать стратегию "${strategyName}"?\n\n` +
+      'Текущие поля Strategy Lab и настройки A/B будут заменены.'
+    )) {
+      event.target.value = '';
+      return;
+    }
+
+    // Подготавливаем настройки A/B
+    const abSettings = {
+      qualitative: {
+        marketContext: safeString(qualitative.marketContext),
+        setupConditions: safeString(qualitative.setupConditions),
+        confirmation: safeString(qualitative.confirmation),
+        entryLogic: safeString(qualitative.entryLogic),
+        invalidation: safeString(qualitative.invalidation),
+        exitLogic: safeString(qualitative.exitLogic),
+        riskFramework: safeString(qualitative.riskFramework)
+      },
+      quantitative: {
+        ...quantitative
+      }
+    };
+
+    // Сохраняем данные
+    localStorage.setItem(
+      'nexusStrategyLabDraft',
+      JSON.stringify(draft)
+    );
+
+    localStorage.setItem(
+      'nexusStrategyABSettings',
+      JSON.stringify(abSettings)
+    );
+
+    localStorage.setItem(
+      'nexusStrategyTestingMode',
+      activeMode
+    );
+
+    alert(
+      'Стратегия успешно импортирована.\n' +
+      'Страница будет обновлена для восстановления всех полей A/B.'
+    );
+
+    // Перезагрузка восстановит и динамические поля A/B
+    location.reload();
+
+  } catch (error) {
+    alert('Ошибка импорта JSON:\n' + error.message);
+    console.error('NEXUS JSON import:', error);
+  } finally {
+    event.target.value = '';
+  }
+});
   try {
     const savedDraft = JSON.parse(localStorage.getItem('nexusStrategyLabDraft') || 'null');
     if (savedDraft) strategyFieldIds.forEach(id => {
