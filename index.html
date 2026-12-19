@@ -1973,9 +1973,21 @@
 <button class="primary-btn" id="strategyAnalyze" type="button">
     Анализировать стратегию
 </button>
-  <button class="secondary-btn" id="strategyExportJson" type="button">
-    Экспорт JSON
-  </button>
+
+<button class="secondary-btn" id="strategyExportJson" type="button">
+  Экспорт JSON
+</button>
+
+<button class="secondary-btn" id="strategyImportJson" type="button">
+  Импорт JSON
+</button>
+
+<input
+  type="file"
+  id="strategyImportFile"
+  accept=".json,application/json"
+  style="display:none;"
+>
 </div>
 <div id="strategyPrecheckPanel" class="metric-tile"
      style="margin-top:12px;display:none;">
@@ -3415,16 +3427,43 @@
   });
 
 // Формирование структурированной спецификации стратегии
+
 const buildStrategySpec = () => {
-  let abSettings = { qualitative: {}, quantitative: {} };
+  let abSettings = {
+    qualitative: {},
+    quantitative: {}
+  };
+
   let activeMode = 'qualitative';
+
   try {
-    abSettings = JSON.parse(localStorage.getItem('nexusStrategyABSettings') || '{"qualitative":{},"quantitative":{}}');
-    activeMode = localStorage.getItem('nexusStrategyTestingMode') || 'qualitative';
-  } catch (error) { console.warn('Не удалось прочитать настройки A/B:', error); }
+    const parsed = JSON.parse(
+      localStorage.getItem('nexusStrategyABSettings') ||
+      '{"qualitative":{},"quantitative":{}}'
+    );
+
+    abSettings = {
+      qualitative: parsed.qualitative || {},
+      quantitative: parsed.quantitative || {}
+    };
+
+    const storedMode = (
+      localStorage.getItem('nexusStrategyTestingMode') || 'qualitative'
+    ).trim().toLowerCase();
+
+    activeMode = ['qualitative', 'quantitative'].includes(storedMode)
+      ? storedMode
+      : 'qualitative';
+
+  } catch (error) {
+    console.warn('Не удалось прочитать настройки A/B:', error);
+  }
 
   const components = {
-    marketContext: strategyRead('ruleContext') || '',
+    marketContext:
+      strategyRead('ruleContext') ||
+      abSettings.qualitative.marketContext || '',
+
     timeframe: strategyRead('ruleTimeframe'),
     direction: strategyRead('ruleDirection'),
     entry: strategyRead('ruleEntry'),
@@ -3432,26 +3471,62 @@ const buildStrategySpec = () => {
     stopLoss: strategyRead('ruleStop'),
     takeProfit: strategyRead('ruleTarget'),
     indicators: strategyRead('ruleIndicators'),
-    riskRules: strategyRead('ruleRisk')
+    riskRules: strategyRead('ruleRisk'),
+
+    qualitativeCriteria: {
+      marketContext: abSettings.qualitative.marketContext || '',
+      setupConditions: abSettings.qualitative.setupConditions || '',
+      confirmation: abSettings.qualitative.confirmation || '',
+      entryLogic: abSettings.qualitative.entryLogic || '',
+      invalidation: abSettings.qualitative.invalidation || '',
+      exitLogic: abSettings.qualitative.exitLogic || '',
+      riskFramework: abSettings.qualitative.riskFramework || ''
+    }
   };
 
   return {
     schemaVersion: 3,
     createdAt: new Date().toISOString(),
+
     name: strategyRead('strategyName'),
-    source: { type: strategyRead('strategySource'), url: strategyRead('strategyUrl') },
-    classification: { strategyClass: strategyRead('strategyClass') || 'custom', direction: components.direction || 'unspecified' },
-    rules: components,
-    originalDescription: strategyRead('strategyRules'),
-    testing: { activeMode, qualitative: abSettings.qualitative || {}, quantitative: abSettings.quantitative || {} },
-    legacySchemaVersion: 2,
-    legacy: {
-      sourceType: strategyRead('strategySource'), sourceUrl: strategyRead('strategyUrl'),
-      timeframe: components.timeframe, direction: components.direction, entry: components.entry,
-      exit: components.exit, stopLoss: components.stopLoss, takeProfit: components.takeProfit,
-      indicators: components.indicators, riskRules: components.riskRules
+
+    source: {
+      type: strategyRead('strategySource'),
+      url: strategyRead('strategyUrl')
     },
+
+    classification: {
+      strategyClass: strategyRead('strategyClass') || 'custom',
+      direction: components.direction || 'unspecified'
+    },
+
+    rules: components,
+
+    originalDescription: strategyRead('strategyRules'),
+
+    testing: {
+      activeMode,
+      qualitative: abSettings.qualitative,
+      quantitative: abSettings.quantitative
+    },
+
+    legacySchemaVersion: 2,
+
+    legacy: {
+      sourceType: strategyRead('strategySource'),
+      sourceUrl: strategyRead('strategyUrl'),
+      timeframe: components.timeframe,
+      direction: components.direction,
+      entry: components.entry,
+      exit: components.exit,
+      stopLoss: components.stopLoss,
+      takeProfit: components.takeProfit,
+      indicators: components.indicators,
+      riskRules: components.riskRules
+    },
+
     status: 'draft_unverified',
+
     note: 'Структурированные пользовательские данные. Проверка не подтверждает смысл правил или прибыльность; исторический бэктест не выполнялся.'
   };
 };
@@ -3599,14 +3674,36 @@ const strategyModeDescription = strategyField('strategyModeDescription');
 const strategyModeTexts = {
   qualitative: `
     <strong>Режим A — качественный анализ</strong>
-    <p>Оценка устойчивого давления продавцов, слабых откатов,
-    неудачных попыток выкупа и реакции цены на пробой.
-    Числовые пороги не задаются.</p>
-    <p><strong>Входы:</strong> продолжение после пробоя или ретест уровня снизу.</p>
+    <p>
+      Описание рыночного контекста, условий формирования сигнала,
+      подтверждений, логики входа и выхода, отмены сценария
+      и управления риском.
+    </p>
+    <p>
+      Критерии определяются самой стратегией.
+      Направление LONG или SHORT не навязывается.
+    </p>
   `,
-  quantitative: `
-    <strong>Режим B — количественный анализ</strong>
-    <p>Пользователь задаёт измеряемые параметры именно своей стратегии: пороги, интервалы, количество событий, проценты, коэффициенты и другие значения с единицами измерения. Универсальные названия и диапазоны не навязываются.</p>
+ 
+quantitative: `
+    <strong>Режим B — автоматические измерения</strong>
+    <p>
+      Пользователь задаёт качественную логику стратегии,
+      а система самостоятельно измеряет характеристики
+      выбранной рыночной ситуации.
+    </p>
+    <p>
+      Анализируются амплитуда движения, локальные экстремумы,
+      глубина и продолжительность отката, количество свечей,
+      изменение объёма и другие доступные характеристики.
+    </p>
+    <p>
+      Числовые параметры определяются по конкретному сетапу,
+      а не задаются заранее вручную.
+    </p>
+    <p style="color:var(--warn-amber);">
+      Автоматические измерения пока находятся в разработке.
+    </p>
   `
 };
 
@@ -3676,14 +3773,7 @@ setStrategyMode(savedStrategyMode);
       ['exitLogic', 'Логика выхода', 'Как закрывается позиция или завершается цикл?'],
       ['riskFramework', 'Управление риском', 'Как ограничиваются риск, убыток или экспозиция?']
     ],
-    quantitative: [
-      ['parameter1', 'Числовой параметр 1', 'Название, значение и единица измерения', 'text'],
-      ['parameter2', 'Числовой параметр 2', 'Название, значение и единица измерения', 'text'],
-      ['parameter3', 'Числовой параметр 3', 'Название, значение и единица измерения', 'text'],
-      ['parameter4', 'Числовой параметр 4', 'Название, значение и единица измерения', 'text'],
-      ['parameter5', 'Числовой параметр 5', 'Название, значение и единица измерения', 'text'],
-      ['parameter6', 'Числовой параметр 6', 'Название, значение и единица измерения', 'text']
-    ]
+quantitative: []
   };
 
   let saved = {};
@@ -3711,50 +3801,91 @@ setStrategyMode(savedStrategyMode);
     }
   }
 
-  function renderSettings(mode) {
-    const isQuantitative = mode === 'quantitative';
-    const currentFields = fields[mode];
+ function renderSettings(mode) {
+  const isQuantitative = mode === 'quantitative';
 
+  if (isQuantitative) {
     container.innerHTML = `
-      <div style="font-weight:700;margin-bottom:5px;">
-        Настройки режима ${isQuantitative ? 'B — количественного' : 'A — качественного'}
+      <div style="font-weight:700;margin-bottom:8px;">
+        Режим B — автоматические измерения
       </div>
-      <p class="muted" style="font-size:11px;line-height:1.6;margin-bottom:12px;">
-        ${isQuantitative
-          ? 'Укажи числовые критерии. Пустые поля означают, что порог ещё не определён.'
-          : 'Опиши признаки, по которым распознаёшь ситуацию. Сохраняем исходную логику стратегии.'}
+
+      <p class="muted" style="font-size:11px;line-height:1.6;">
+        Здесь не нужно вручную задавать проценты, индикаторы
+        или произвольные числовые пороги.
       </p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
-        ${currentFields.map(([key, title, placeholder, type]) => `
-          <label style="display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--ink-secondary);">
-            <span>${title}</span>
-            ${isQuantitative
-              ? `<input type="text" data-ab-key="${key}"
-                   placeholder="${placeholder}"
-                   style="width:100%;padding:9px;background:var(--bg-terminal);color:var(--ink-primary);border:1px solid var(--border-panel);border-radius:6px;">`
-              : `<textarea data-ab-key="${key}" rows="3"
-                   placeholder="${placeholder}"
-                   style="width:100%;padding:9px;resize:vertical;background:var(--bg-terminal);color:var(--ink-primary);border:1px solid var(--border-panel);border-radius:6px;font:inherit;"></textarea>`
-            }
-          </label>
-        `).join('')}
+
+      <div style="padding:12px;margin-top:12px;background:var(--bg-terminal);
+        border:1px solid var(--border-panel);border-radius:6px;">
+
+        <strong>Как работает режим B</strong>
+
+        <p style="font-size:11px;line-height:1.7;margin-top:8px;">
+          После выбора конкретной рыночной ситуации система должна
+          измерить её характеристики:
+        </p>
+
+        <ul style="font-size:11px;line-height:1.8;padding-left:18px;">
+          <li>Диапазон движения и амплитуду.</li>
+          <li>Локальные максимумы и минимумы.</li>
+          <li>Глубину и продолжительность отката.</li>
+          <li>Количество свечей и длительность движения.</li>
+          <li>Изменение объёма, если данные доступны.</li>
+          <li>Потенциальные вход, отмену сценария и выход — если их можно определить по правилам стратегии.</li>
+        </ul>
+
+        <div style="margin-top:10px;color:var(--warn-amber);font-size:10px;">
+          Автоматические измерения пока не подключены.
+          Для них потребуется реализация выбора сетапа и анализ исторических свечей.
+        </div>
       </div>
+
       <div style="font-size:10px;color:var(--ink-muted);margin-top:12px;">
-        Настройки сохраняются отдельно для каждого режима в этом браузере.
+        Старые значения режима B сохранены в локальном хранилище.
       </div>
     `;
 
-    container.querySelectorAll('[data-ab-key]').forEach(input => {
-      const key = input.dataset.abKey;
-      input.value = saved[mode][key] ?? '';
-
-      input.addEventListener('input', () => {
-        saved[mode][key] = input.value;
-        saveSettings();
-      });
-    });
+    return;
   }
 
+  const currentFields = fields.qualitative;
+
+  container.innerHTML = `
+    <div style="font-weight:700;margin-bottom:5px;">
+      Настройки режима A — качественного
+    </div>
+
+    <p class="muted" style="font-size:11px;line-height:1.6;margin-bottom:12px;">
+      Опиши признаки, по которым распознаёшь ситуацию.
+      Сохраняем исходную логику стратегии.
+    </p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+      ${currentFields.map(([key, title, placeholder]) => `
+        <label style="display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--ink-secondary);">
+          <span>${title}</span>
+          <textarea data-ab-key="${key}" rows="3"
+            placeholder="${placeholder}"
+            style="width:100%;padding:9px;resize:vertical;background:var(--bg-terminal);color:var(--ink-primary);border:1px solid var(--border-panel);border-radius:6px;font:inherit;"></textarea>
+        </label>
+      `).join('')}
+    </div>
+
+    <div style="font-size:10px;color:var(--ink-muted);margin-top:12px;">
+      Настройки сохраняются отдельно для каждого режима в этом браузере.
+    </div>
+  `;
+
+  container.querySelectorAll('[data-ab-key]').forEach(input => {
+    const key = input.dataset.abKey;
+    input.value = saved.qualitative[key] ?? '';
+
+    input.addEventListener('input', () => {
+      saved.qualitative[key] = input.value;
+      saveSettings();
+    });
+  });
+}
   buttons.forEach(button => {
     button.addEventListener('click', () => {
       renderSettings(button.dataset.strategyMode);
@@ -3785,41 +3916,101 @@ validationResult.style.cssText =
 container.appendChild(validateButton);
 container.appendChild(validationResult);
 
+
 function validateABMode(mode) {
-  const values = saved[mode] || {};
-  const errors = []; const warnings = []; const valid = [];
-  fields[mode].forEach(([key, title]) => {
+  const errors = [];
+  const warnings = [];
+  const valid = [];
+
+  // Режим B: автоматические измерения
+  if (mode === 'quantitative') {
+   
+
+    return { errors, warnings, valid };
+  }
+
+  // Режим A: проверка качественных критериев
+  const values = saved.qualitative || {};
+
+  fields.qualitative.forEach(([key, title]) => {
     const value = String(values[key] ?? '').trim();
-    if (!value) warnings.push(`${title}: пока не задано.`);
-    else if (value.length < 3) warnings.push(`${title}: значение слишком короткое для содержательной проверки.`);
-    else valid.push(title);
+
+    if (!value) {
+      warnings.push(`${title}: параметр пока не задан.`);
+      return;
+    }
+
+    if (value.length < 3) {
+      warnings.push(`${title}: недостаточно информации.`);
+      return;
+    }
+
+    valid.push(title);
   });
+
   return { errors, warnings, valid };
 }
 // ============== STRATEGY LOGIC CONSISTENCY CHECK ==============
 
+
 function checkStrategyConsistency() {
   const checks = [];
-  const read = key => String(strategyRead(key) || '').trim().toLowerCase();
-  const direction = read('ruleDirection');
-  const entry = read('ruleEntry');
-  const exit = read('ruleExit');
-  const description = read('strategyRules');
-  const allText = [direction, entry, exit, description].join(' ');
-  const hasLong = /\b(long)\b|лонг|покупк/.test(allText);
-  const hasShort = /\b(short)\b|шорт|продаж/.test(allText);
-  if (hasLong && hasShort && !/long\s*(и|\/|and)\s*short|short\s*(и|\/|and)\s*long|оба направления|в обе стороны/.test(allText)) {
-    checks.push({ title: 'Направление стратегии', status: 'review', message: 'В тексте встречаются LONG и SHORT без явного пояснения, допускаются ли оба направления.' });
-  } else if (direction) {
-    checks.push({ title: 'Направление стратегии', status: 'verified', message: 'Поле направления заполнено; торговая корректность не проверялась.' });
+
+  const mode = (
+    localStorage.getItem('nexusStrategyTestingMode') || 'qualitative'
+  ).trim().toLowerCase();
+
+  // Проверка направления стратегии
+  const direction = String(
+    strategyRead('ruleDirection') || ''
+  ).trim();
+
+  if (direction) {
+    checks.push({
+      title: 'Направление стратегии',
+      status: 'verified',
+      message: 'Поле заполнено; торговая корректность не проверялась.'
+    });
   } else {
-    checks.push({ title: 'Направление стратегии', status: 'review', message: 'Направление не задано. Это допустимо для нейтральных, арбитражных и некоторых иных систем.' });
+    checks.push({
+      title: 'Направление стратегии',
+      status: 'review',
+      message: 'Направление не задано. Это допустимо для нейтральных и некоторых универсальных стратегий.'
+    });
   }
-  if (entry && exit && entry.toLowerCase() === exit.toLowerCase()) {
-    checks.push({ title: 'Вход и выход', status: 'review', message: 'Условия входа и выхода полностью совпадают; проверь, не допущено ли дублирование.' });
+
+  // Режим B: автоматические измерения
+  if (mode === 'quantitative') {
+    checks.push({
+      title: 'Количественный анализ',
+      status: 'review',
+      message: 'Автоматические измерения пока не подключены. Проверка станет доступна после выбора сетапа и анализа рыночных данных.'
+    });
+
+    return checks;
   }
-  if (!entry && !description) checks.push({ title: 'Описание торговой логики', status: 'missing', message: 'Не описаны условия стратегии или исходные правила.' });
-  else checks.push({ title: 'Описание торговой логики', status: 'verified', message: 'Текст правил присутствует; семантическая проверка не выполнялась.' });
+
+  // Режим A: проверка семи качественных критериев
+  const qualitative = saved.qualitative || {};
+
+  fields.qualitative.forEach(([key, title]) => {
+    const value = String(qualitative[key] || '').trim();
+
+    if (value.length >= 3) {
+      checks.push({
+        title,
+        status: 'verified',
+        message: 'Текст критерия присутствует; смысловая проверка не выполнялась.'
+      });
+    } else {
+      checks.push({
+        title,
+        status: 'review',
+        message: 'Критерий не заполнен или содержит слишком мало информации.'
+      });
+    }
+  });
+
   return checks;
 }
 // ============== CONSISTENCY CHECK UI ==============
@@ -3850,6 +4041,7 @@ buttons.forEach(button => {
 });
 
 // Запуск проверки логической согласованности
+
 consistencyButton.addEventListener('click', () => {
   const checks = checkStrategyConsistency();
 
@@ -3883,31 +4075,47 @@ consistencyButton.addEventListener('click', () => {
 
   consistencyResult.innerHTML = `
     <div style="font-weight:700;margin-bottom:8px;">
-      Результат проверки торговой логики
+      Результат предварительной проверки
     </div>
 
-    <div>
-      Проверено признаков: ${verified.length} из ${checks.length}
+    <div style="margin-bottom:6px;">
+      Заполнено пунктов: ${verified.length}
     </div>
 
-    ${renderGroup('Обнаружено', verified, 'var(--market-green)')}
-    ${renderGroup('Требует проверки', review, 'var(--warn-amber)')}
+    <div style="margin-bottom:6px;">
+      Требуют внимания: ${review.length}
+    </div>
+
+    <div style="margin-bottom:6px;">
+      Не обнаружено: ${missing.length}
+    </div>
+
+    ${renderGroup('Заполненные пункты', verified, 'var(--market-green)')}
+    ${renderGroup('Требуют проверки', review, 'var(--warn-amber)')}
     ${renderGroup('Не обнаружено', missing, 'var(--market-red)')}
 
     <p class="muted" style="margin-top:12px;font-size:10px;">
-      Проверка основана на поиске ключевых слов.
-      Она не понимает смысл правил и не подтверждает прибыльность стратегии.
+      Проверка оценивает наличие заполненных критериев и отдельные
+      формальные признаки. Она не подтверждает смысловую согласованность,
+      работоспособность или прибыльность стратегии.
     </p>
   `;
 });
 validateButton.addEventListener('click', () => {
-  const mode = (() => {
-    try {
-      return localStorage.getItem('nexusStrategyTestingMode') || 'qualitative';
-    } catch (error) {
-      return 'qualitative';
-    }
-  })();
+const mode = (() => {
+  try {
+    const storedMode = (
+      localStorage.getItem('nexusStrategyTestingMode') || 'qualitative'
+    ).trim().toLowerCase();
+
+    return storedMode === 'quantitative'
+      ? 'quantitative'
+      : 'qualitative';
+
+  } catch (error) {
+    return 'qualitative';
+  }
+})();
 
   const result = validateABMode(mode);
   const modeName = mode === 'qualitative'
@@ -3925,14 +4133,21 @@ validateButton.addEventListener('click', () => {
     ? 'var(--warn-amber)'
     : 'var(--market-green)';
 
+ 
   validationResult.innerHTML = `
     <div style="font-weight:700;margin-bottom:8px;">
       Проверка режима ${modeName}
     </div>
 
-    <div style="margin-bottom:8px;">
-      Корректно заполнено: ${result.valid.length} из ${total}
-    </div>
+    ${mode === 'quantitative' ? `
+      <div style="margin-bottom:8px;font-weight:600;">
+        Статус: автоматические измерения пока не подключены.
+      </div>
+    ` : `
+      <div style="margin-bottom:8px;">
+        Корректно заполнено: ${result.valid.length} из ${total}
+      </div>
+    `}
 
     ${result.errors.length ? `
       <div style="color:var(--market-red);font-weight:600;">Ошибки:</div>
@@ -3948,15 +4163,16 @@ validateButton.addEventListener('click', () => {
       </ul>
     ` : ''}
 
-    ${!hasErrors && !hasWarnings ? `
-      <div style="color:var(--market-green);font-weight:600;">
-        Все поля прошли базовую проверку заполнения.
-      </div>
-    ` : ''}
+${mode !== 'quantitative' && !hasErrors && !hasWarnings ? `
+  <div style="color:var(--market-green);font-weight:600;">
+    Все поля прошли базовую проверку заполнения.
+  </div>
+` : ''}
 
     <div class="muted" style="margin-top:10px;font-size:10px;">
-      Это техническая проверка заполнения, а не оценка торговой логики
-      или прибыльности стратегии.
+      ${mode === 'quantitative'
+        ? 'Автоматическая оценка будет доступна после реализации выбора сетапа и анализа рыночных данных.'
+        : 'Это техническая проверка заполнения, а не оценка торговой логики или прибыльности стратегии.'}
     </div>
   `;
 });
@@ -3987,7 +4203,7 @@ strategyField('strategyExportJson')?.addEventListener('click', () => {
   URL.revokeObjectURL(url);
 
   showToast('JSON-спецификация экспортирована.');
-})
+});
   try {
     const savedDraft = JSON.parse(localStorage.getItem('nexusStrategyLabDraft') || 'null');
     if (savedDraft) strategyFieldIds.forEach(id => {
