@@ -3531,8 +3531,11 @@ const buildStrategySpec = () => {
   };
 };
 // Кнопка формирования карточки
+
 strategyField('strategyBuildSpec')?.addEventListener('click', () => {
   const spec = buildStrategySpec();
+
+  const criteria = spec.rules.qualitativeCriteria || {};
 
   const labels = [
     ['Название', spec.name],
@@ -3546,7 +3549,15 @@ strategyField('strategyBuildSpec')?.addEventListener('click', () => {
     ['Stop Loss', spec.rules.stopLoss],
     ['Take Profit', spec.rules.takeProfit],
     ['Индикаторы', spec.rules.indicators],
-    ['Риск', spec.rules.riskRules]
+    ['Риск', spec.rules.riskRules],
+
+    ['A — Рыночный контекст', criteria.marketContext],
+    ['A — Условия / сетап', criteria.setupConditions],
+    ['A — Подтверждение сигнала', criteria.confirmation],
+    ['A — Логика входа', criteria.entryLogic],
+    ['A — Отмена сценария', criteria.invalidation],
+    ['A — Логика выхода', criteria.exitLogic],
+    ['A — Управление риском', criteria.riskFramework]
   ];
 
   const lines = labels.map(
