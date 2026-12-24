@@ -665,35 +665,105 @@
     touch-action: none;
   }
 
-  .chart-nav-controls {
+
+.chart-nav-hotspot {
     position: absolute;
     left: 50%;
-    bottom: 10px;
+  bottom: 45px;
     transform: translateX(-50%);
     z-index: 8;
+    width: 170px;
+    height: 48px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 10px;
+    box-sizing: border-box;
+}
+
+.chart-nav-controls {
     display: flex;
     align-items: center;
     gap: 4px;
     padding: 4px;
     border: 1px solid rgba(75, 67, 83, .85);
     border-radius: 8px;
-    background: rgba(13, 10, 16, .92);
+    background: rgba(13, 10, 16, .94);
     box-shadow: 0 4px 16px rgba(0,0,0,.35);
     backdrop-filter: blur(8px);
-  }
-  .chart-nav-controls button {
-    width: 29px; height: 27px; display: grid; place-items: center;
-    border: 0; border-radius: 5px; background: transparent;
-    color: #d7d0df; cursor: pointer; font: 600 16px var(--font-ui);
-  }
-  .chart-nav-controls button:hover { background: rgba(121,86,212,.24); color: #fff; }
-  .chart-nav-controls button:disabled { opacity: .35; cursor: default; }
-  .chart-nav-controls .chart-nav-live { width: auto; padding: 0 9px; font-size: 10px; font-weight: 600; color: #b9a5f5; }
-  .chart-history-status {
-    position: absolute; right: 86px; bottom: 11px; z-index: 7;
-    color: #9f959b; font: 10px var(--font-mono); pointer-events: none;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 150ms ease, visibility 150ms ease;
+}
+
+.chart-nav-hotspot:hover .chart-nav-controls,
+.chart-nav-hotspot:focus-within .chart-nav-controls {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.chart-nav-controls button {
+    width: 29px;
+    height: 27px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #d7d0df;
+    cursor: pointer;
+    font: 600 16px var(--font-ui);
+}
+
+.chart-nav-controls button:hover {
+    background: rgba(121,86,212,.24);
+    color: #fff;
+}
+
+.chart-nav-controls button:disabled {
+    opacity: .35;
+    cursor: default;
+}
+
+.chart-nav-controls .chart-nav-live {
+    width: auto;
+    padding: 0 9px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #b9a5f5;
+}
+
+.chart-history-status {
+    position: absolute;
+    right: 86px;
+    bottom: 11px;
+    z-index: 7;
+    color: #9f959b;
+    font: 10px var(--font-mono);
+    pointer-events: none;
     text-shadow: 0 1px 3px #000;
-  }
+}
+
+@media (hover: none) {
+    .chart-nav-controls {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+}
+
+
+/* На сенсорных устройствах кнопки всегда доступны */
+@media (hover: none) {
+    .chart-nav-controls {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+}
 
 
   /* NEXUS chart sizing: let the chart use the available terminal height. */
@@ -710,6 +780,9 @@
   }
 
   .chart-ohlc-overlay {
+    .chart-ohlc-overlay {
+    display: none !important;
+}
     position: absolute;
     top: 8px;
     left: 12px;
@@ -1670,6 +1743,7 @@
 
             <div class="chart-canvas-wrap" id="chartWrap">
               <canvas id="mainChart"></canvas>
+              <div class="chart-nav-hotspot">
               <div class="chart-nav-controls" id="chartNavControls" aria-label="Управление графиком">
                 <button type="button" id="chartZoomOut" title="Уменьшить масштаб" aria-label="Уменьшить">−</button>
                 <button type="button" id="chartZoomIn" title="Увеличить масштаб" aria-label="Увеличить">+</button>
@@ -1685,6 +1759,7 @@
                 <span>Vol <b id="ovV" class="mono">-</b></span>
               </div>
             </div>
+          </div>
           </div>
 
           <!-- Bottom Trading Activity Panel -->
@@ -2269,10 +2344,16 @@ chartMaxVisibleCount: 500,
 chartPriceScale: 1,
 chartPriceShift: 0,
 
+// Зафиксированный базовый диапазон цены
+chartBaseMid: null,
+chartBaseRange: null,
+
 // Chart mouse interaction
 chartDragging: false,
 chartDragStartX: 0,
+chartDragStartY: 0,
 chartDragStartOffset: 0,
+chartDragStartPriceShift: 0,
 suppressChartClick: false,
     drawings: { hlines: [], trends: [] },
     pendingTrendStart: null,
@@ -3183,19 +3264,34 @@ const candles = allCandles.slice(startIndex, endIndex);
 
 if (!candles.length) return;
 
-    let minP = Infinity, maxP = -Infinity, maxV = 0;
-    candles.forEach(c => {
-      if (c.low < minP) minP = c.low;
-      if (c.high > maxP) maxP = c.high;
-      if (c.vol > maxV) maxV = c.vol;
-    });
-    const rawRange = (maxP - minP) || Math.max(Math.abs(maxP) * 0.001, 1);
-    const midP = (maxP + minP) / 2;
-    const baseRange = rawRange * 1.16;
-    const scaledRange = baseRange * Math.max(0.25, Math.min(8, state.chartPriceScale || 1));
-    const priceShift = (state.chartPriceShift || 0) * scaledRange;
-    minP = midP - scaledRange / 2 + priceShift;
-    maxP = midP + scaledRange / 2 + priceShift;
+   let minP = Infinity, maxP = -Infinity, maxV = 0;
+
+candles.forEach(c => {
+  if (c.low < minP) minP = c.low;
+  if (c.high > maxP) maxP = c.high;
+  if (c.vol > maxV) maxV = c.vol;
+});
+
+// Первоначально определяем диапазон по свечам
+if (state.chartBaseMid === null || state.chartBaseRange === null) {
+  const rawRange = (maxP - minP) ||
+    Math.max(Math.abs(maxP) * 0.001, 1);
+
+  state.chartBaseMid = (maxP + minP) / 2;
+  state.chartBaseRange = rawRange * 1.16;
+}
+
+// Далее сохраняем его независимо от видимых свечей
+const midP = state.chartBaseMid;
+const baseRange = state.chartBaseRange;
+
+const scaledRange = baseRange *
+  Math.max(0.25, Math.min(8, state.chartPriceScale || 1));
+
+const priceShift = (state.chartPriceShift || 0) * scaledRange;
+
+minP = midP - scaledRange / 2 + priceShift;
+maxP = midP + scaledRange / 2 + priceShift;
 
     chartMeta = {
       padL, padR, padT, padB, minP, maxP, chartH, chartW,
@@ -3409,6 +3505,38 @@ const countdownText = `${hours}:${mins}:${secs}`;
       ctx.lineTo(w - padR, hy);
       ctx.stroke();
       ctx.restore();
+      // Цена под курсором на правой шкале
+const cursorPrice =
+    maxP - ((hy - padT) / chartH) * (maxP - minP);
+
+const priceTagY = Math.max(
+    padT + 10,
+    Math.min(padT + chartH - 10, hy)
+);
+
+ctx.save();
+
+// Фон ценовой метки
+ctx.fillStyle = '#7956d4';
+ctx.fillRect(
+    w - padR + 2,
+    priceTagY - 10,
+    padR - 4,
+    20
+);
+
+// Текст цены
+ctx.fillStyle = '#ffffff';
+ctx.font = '500 11px "JetBrains Mono"';
+ctx.textAlign = 'left';
+
+ctx.fillText(
+    fmtPrice(cursorPrice, state.activePair.dec),
+    w - padR + 6,
+    priceTagY + 4
+);
+
+ctx.restore();
     }
 
     // Update OHLC overlay
@@ -3509,6 +3637,8 @@ const countdownText = `${hours}:${mins}:${secs}`;
     state.chartOffset = 0;
     state.chartPriceScale = 1;
     state.chartPriceShift = 0;
+    state.chartBaseMid = null;
+state.chartBaseRange = null;
     state.hoverIdx = -1;
     state.hoverY = -1;
     drawChart();
@@ -3552,22 +3682,29 @@ const countdownText = `${hours}:${mins}:${secs}`;
       if (chartPointer.mode === 'pan') {
         const dx = pt.x - chartPointer.startX;
         const dy = pt.y - chartPointer.startY;
-        if (!chartPointer.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 3) {
-          chartPointer.axis = Math.abs(dy) > Math.abs(dx) ? 'vertical' : 'horizontal';
-        }
-        if (chartPointer.axis) chartMoved = true;
-        if (chartPointer.axis === 'horizontal') {
-          const bars = Math.round(dx / Math.max(1, chartMeta.stepX));
-          const wantedOffset = chartPointer.startOffset + bars;
-          state.chartOffset = wantedOffset;
-          clampChartViewport();
-          maybeLoadOlderChartCandles();
-          drawChart();
-        } else if (chartPointer.axis === 'vertical') {
-          const range = Math.max(0.00000001, chartMeta.maxP - chartMeta.minP);
-          state.chartPriceShift = chartPointer.startPriceShift + (dy / Math.max(1, chartMeta.chartH));
-          drawChart();
-        }
+        if (Math.max(Math.abs(dx), Math.abs(dy)) > 3) {
+  chartMoved = true;
+}
+
+// Горизонтальное перемещение — по временной шкале
+const bars = Math.round(dx / Math.max(1, chartMeta.stepX));
+
+state.chartOffset = chartPointer.startOffset + bars;
+clampChartViewport();
+maybeLoadOlderChartCandles();
+
+// Вертикальное перемещение — по ценовой шкале
+const range = Math.max(
+  0.00000001,
+  chartMeta.maxP - chartMeta.minP
+);
+
+state.chartPriceShift =
+  chartPointer.startPriceShift +
+  (dy / Math.max(1, chartMeta.chartH));
+
+// Перерисовываем график
+drawChart();
       } else if (chartPointer.mode === 'price') {
         const dy = pt.y - chartPointer.startY;
         if (Math.abs(dy) > 2) chartMoved = true;
