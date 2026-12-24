@@ -499,11 +499,13 @@
     gap: 14px;
   }
 
+  
   .ticker-symbol {
     font-family: var(--font-mono);
     font-size: 16px;
     font-weight: 500;
     color: var(--ink-primary);
+    white-space: nowrap;
   }
 
   .ticker-price {
@@ -511,18 +513,21 @@
     font-size: 18px;
     font-weight: 500;
     letter-spacing: 0.3px;
+    white-space: nowrap;
   }
 
   .ticker-stats {
     display: flex;
     align-items: center;
     gap: 18px;
+    flex-wrap: nowrap;
   }
 
   .t-stat {
     display: flex;
     flex-direction: column;
     gap: 1px;
+    min-width: 0;
   }
 
   .t-stat-label {
@@ -534,34 +539,41 @@
     font-family: var(--font-mono);
     font-size: 11.5px;
     color: var(--ink-secondary);
+    white-space: nowrap;
   }
 
   /* Chart Section */
   .chart-section {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
     min-height: 260px;
     background: var(--bg-chart);
     display: flex;
     flex-direction: column;
     position: relative;
+    overflow: hidden;
   }
 
   .chart-toolbar {
-    height: 36px;
     min-height: 36px;
+    height: auto;
+    flex-shrink: 0;
     background: var(--bg-terminal);
     border-bottom: 1px solid var(--border-panel);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 10px;
-    gap: 8px;
+    flex-wrap: wrap;
+    padding: 4px 10px;
+    gap: 6px 8px;
   }
 
   .toolbar-group {
     display: flex;
     align-items: center;
     gap: 4px;
+    flex-wrap: wrap;
+    min-width: 0;
   }
 
   .tf-btn {
@@ -574,6 +586,7 @@
     border-radius: var(--radius-xs);
     cursor: pointer;
     transition: all 120ms ease;
+    white-space: nowrap;
   }
 
   .tf-btn:hover { color: var(--ink-primary); background: var(--bg-hover); }
@@ -588,6 +601,7 @@
     height: 16px;
     background: var(--border-hairline);
     margin: 0 6px;
+    flex-shrink: 0;
   }
 
   .tool-btn {
@@ -602,6 +616,7 @@
     border-radius: var(--radius-xs);
     cursor: pointer;
     transition: all 120ms ease;
+    white-space: nowrap;
   }
 
   .tool-btn:hover { color: var(--ink-primary); background: var(--bg-hover); }
@@ -626,6 +641,7 @@
     box-shadow: 0 0 14px rgba(121, 86, 212, 0.2);
     cursor: pointer;
     transition: background 150ms ease;
+    white-space: nowrap;
   }
 
   .ai-signal-pill:hover {
@@ -633,17 +649,64 @@
   }
 
   .chart-canvas-wrap {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
     min-height: 0;
     position: relative;
     overflow: hidden;
     cursor: crosshair;
+    isolation: isolate;
   }
 
   #mainChart {
     width: 100%;
     height: 100%;
     display: block;
+    touch-action: none;
+  }
+
+  .chart-nav-controls {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid rgba(75, 67, 83, .85);
+    border-radius: 8px;
+    background: rgba(13, 10, 16, .92);
+    box-shadow: 0 4px 16px rgba(0,0,0,.35);
+    backdrop-filter: blur(8px);
+  }
+  .chart-nav-controls button {
+    width: 29px; height: 27px; display: grid; place-items: center;
+    border: 0; border-radius: 5px; background: transparent;
+    color: #d7d0df; cursor: pointer; font: 600 16px var(--font-ui);
+  }
+  .chart-nav-controls button:hover { background: rgba(121,86,212,.24); color: #fff; }
+  .chart-nav-controls button:disabled { opacity: .35; cursor: default; }
+  .chart-nav-controls .chart-nav-live { width: auto; padding: 0 9px; font-size: 10px; font-weight: 600; color: #b9a5f5; }
+  .chart-history-status {
+    position: absolute; right: 86px; bottom: 11px; z-index: 7;
+    color: #9f959b; font: 10px var(--font-mono); pointer-events: none;
+    text-shadow: 0 1px 3px #000;
+  }
+
+
+  /* NEXUS chart sizing: let the chart use the available terminal height. */
+  .chart-section { min-height: 420px; }
+  .chart-canvas-wrap { min-height: 360px; }
+  @media (max-height: 760px) {
+    .chart-section { min-height: 340px; }
+    .chart-canvas-wrap { min-height: 280px; }
+  }
+  @media (max-width: 900px) {
+    .chart-section { min-height: 380px; }
+    .chart-canvas-wrap { min-height: 320px; }
+    .ticker-stats { gap: 10px; }
   }
 
   .chart-ohlc-overlay {
@@ -661,26 +724,35 @@
     padding: 3px 8px;
     border-radius: var(--radius-xs);
     border: 1px solid rgba(44, 39, 45, 0.6);
+    z-index: 5;
+    max-width: calc(100% - 24px);
+    overflow: hidden;
   }
 
   /* Bottom Trading Activity Panel */
   .bottom-panel {
     height: 215px;
     min-height: 170px;
+    max-height: 45%;
+    flex-shrink: 0;
     background: var(--bg-terminal);
     display: flex;
     flex-direction: column;
+    overflow: hidden;
   }
 
   .bottom-tabs {
     height: 34px;
     min-height: 34px;
+    flex-shrink: 0;
     background: var(--bg-panel);
     border-bottom: 1px solid var(--border-panel);
     display: flex;
     align-items: center;
     padding: 0 10px;
     gap: 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
   }
 
   .b-tab {
@@ -694,6 +766,8 @@
     cursor: pointer;
     position: relative;
     transition: color 120ms ease;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .b-tab:hover { color: var(--ink-primary); }
@@ -720,7 +794,8 @@
   }
 
   .bottom-content {
-    flex: 1;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: auto;
     padding: 6px 10px;
   }
@@ -786,7 +861,9 @@
   /* Right Sidebar: Order Book + Recent Trades */
   .sidebar-market {
     width: 245px;
-    min-width: 245px;
+    min-width: 190px;
+    max-width: 420px;
+    flex-shrink: 0;
     background: var(--bg-terminal);
     display: flex;
     flex-direction: column;
@@ -910,7 +987,9 @@
   /* Far Right Sidebar: Order Entry + NEXUS AI / Guard */
   .sidebar-right {
     width: 285px;
-    min-width: 285px;
+    min-width: 230px;
+    max-width: 440px;
+    flex-shrink: 0;
     background: var(--bg-terminal);
     display: flex;
     flex-direction: column;
@@ -998,6 +1077,7 @@
     justify-content: space-between;
     gap: 8px;
   }
+
 
   .type-pills {
     display: flex;
@@ -1559,7 +1639,9 @@
                 <button class="tf-btn" data-tf="1m">1m</button>
                 <button class="tf-btn" data-tf="5m">5m</button>
                 <button class="tf-btn" data-tf="15m">15m</button>
+                <button class="tf-btn" data-tf="30m">30m</button>
                 <button class="tf-btn" data-tf="1H">1H</button>
+                <button class="tf-btn" data-tf="2H">2H</button>
                 <button class="tf-btn active" data-tf="4H">4H</button>
                 <button class="tf-btn" data-tf="1D">1D</button>
                 <div class="tb-divider"></div>
@@ -1588,6 +1670,12 @@
 
             <div class="chart-canvas-wrap" id="chartWrap">
               <canvas id="mainChart"></canvas>
+              <div class="chart-nav-controls" id="chartNavControls" aria-label="Управление графиком">
+                <button type="button" id="chartZoomOut" title="Уменьшить масштаб" aria-label="Уменьшить">−</button>
+                <button type="button" id="chartZoomIn" title="Увеличить масштаб" aria-label="Увеличить">+</button>
+                <button type="button" class="chart-nav-live" id="chartGoLive" title="Вернуться к последним свечам">↶ LIVE</button>
+              </div>
+              <div class="chart-history-status" id="chartHistoryStatus"></div>
               <div class="chart-ohlc-overlay" id="ohlcOverlay">
                 <span class="mono" style="color:#fff" id="ovSym">BTC/USDT · 4H</span>
                 <span>O <b id="ovO" class="mono">-</b></span>
@@ -1702,7 +1790,7 @@
             <div class="order-summary">
               <div class="sum-row"><span>Position Value</span><span id="oeVal">$48,818.84</span></div>
               <div class="sum-row"><span>Required Margin</span><span id="oeMargin">$4,881.88</span></div>
-              <div class="sum-row"><span>Est. Liq. Price</span><span id="oeLiq" class="red">110,420.0</span></div>
+              <div class="sum-row"><span>Est. Liq. Price (Approx.)</span><span id="oeLiq" class="red">110,420.0</span></div>
               <div class="sum-row"><span>Risk / Reward</span><span id="oeRR" class="green">1 : 2.42</span></div>
             </div>
 
@@ -2171,7 +2259,21 @@
     maxRiskPct: 2.0,
     maxLev: 10,
     reqSL: true,
-    candles: [],
+   candles: [],
+
+// Chart viewport
+chartOffset: 0,
+chartVisibleCount: 80,
+chartMinVisibleCount: 20,
+chartMaxVisibleCount: 500,
+chartPriceScale: 1,
+chartPriceShift: 0,
+
+// Chart mouse interaction
+chartDragging: false,
+chartDragStartX: 0,
+chartDragStartOffset: 0,
+suppressChartClick: false,
     drawings: { hlines: [], trends: [] },
     pendingTrendStart: null,
     hoverIdx: -1,
@@ -2352,6 +2454,12 @@
     state.drawings = { hlines: [], trends: [] };
     state.pendingTrendStart = null;
     state.candles = [];
+    state.chartOffset = 0;
+    state.chartVisibleCount = 80;
+    state.chartPriceScale = 1;
+    state.chartPriceShift = 0;
+    state.hoverIdx = -1;
+    state.hoverY = -1;
 
     // Update header
     document.getElementById('hdrSymbol').textContent = pair.sym;
@@ -2527,43 +2635,155 @@
     document.getElementById(id).addEventListener('input', updateOrderCalculations);
   });
 
+ 
   function updateOrderCalculations() {
     const p = state.activePair;
-    const entry = parseFloat(document.getElementById('oeEntry').value) || p.price;
-    const size = parseFloat(document.getElementById('oeSize').value) || 0;
-    const sl = parseFloat(document.getElementById('oeSL').value);
-    const tp = parseFloat(document.getElementById('oeTP').value);
-    const lev = parseInt(document.getElementById('levSelect').value, 10) || 10;
+    const entryInput = document.getElementById('oeEntry').value.trim();
+    const sizeInput = document.getElementById('oeSize').value.trim();
+    const slInput = document.getElementById('oeSL').value.trim();
+    const tpInput = document.getElementById('oeTP').value.trim();
 
+    const entry = state.orderType === 'Market'
+      ? Number(p.price)
+      : Number(entryInput);
+
+    const size = Number(sizeInput);
+    const sl = slInput === '' ? NaN : Number(slInput);
+    const tp = tpInput === '' ? NaN : Number(tpInput);
+    const lev = Number(document.getElementById('levSelect').value);
+
+    const isLong = state.orderSide === 'Long';
     const posVal = entry * size;
-    const margin = posVal / lev;
-    const liq = state.orderSide === 'Long' ? entry * (1 - 0.9 / lev) : entry * (1 + 0.9 / lev);
+    const margin = lev > 0 ? posVal / lev : 0;
 
-    document.getElementById('oeVal').textContent = '$' + posVal.toLocaleString('en-US', { maximumFractionDigits: 2 });
-    document.getElementById('oeMargin').textContent = '$' + margin.toLocaleString('en-US', { maximumFractionDigits: 2 });
-    document.getElementById('oeLiq').textContent = fmtPrice(liq, p.dec);
+    // Это ориентировочная оценка, а не биржевая цена ликвидации.
+    const liq = lev > 0
+      ? (isLong ? entry * (1 - 0.9 / lev) : entry * (1 + 0.9 / lev))
+      : NaN;
 
-    let rr = 0;
-    let riskUsd = 0;
-    if (!isNaN(sl) && !isNaN(tp)) {
-      const riskDist = Math.abs(entry - sl);
-      const rewDist = Math.abs(tp - entry);
-      if (riskDist > 0) rr = rewDist / riskDist;
-      riskUsd = riskDist * size;
+    document.getElementById('oeVal').textContent =
+      '$' + (Number.isFinite(posVal) ? posVal : 0)
+        .toLocaleString('en-US', { maximumFractionDigits: 2 });
+
+    document.getElementById('oeMargin').textContent =
+      '$' + (Number.isFinite(margin) ? margin : 0)
+        .toLocaleString('en-US', { maximumFractionDigits: 2 });
+
+    document.getElementById('oeLiq').textContent =
+      Number.isFinite(liq) ? fmtPrice(liq, p.dec) : 'N/A';
+
+    const errors = [];
+    const warnings = [];
+
+    if (!Number.isFinite(entry) || entry <= 0) {
+      errors.push('Укажи корректную цену входа.');
+    }
+
+    if (!Number.isFinite(size) || size <= 0) {
+      errors.push('Размер позиции должен быть больше нуля.');
+    }
+
+    if (!Number.isFinite(lev) || lev <= 0) {
+      errors.push('Некорректное значение плеча.');
+    }
+
+    if (!Number.isFinite(state.equity) || state.equity <= 0) {
+      errors.push('Размер капитала должен быть больше нуля.');
+    }
+
+    if (state.reqSL && (!Number.isFinite(sl) || sl <= 0)) {
+      errors.push('Stop Loss обязателен для каждого ордера.');
+    }
+
+    if (Number.isFinite(sl) && sl > 0 && Number.isFinite(entry) && entry > 0) {
+      if (isLong && sl >= entry) {
+        errors.push('Для Long Stop Loss должен быть ниже цены входа.');
+      }
+
+      if (!isLong && sl <= entry) {
+        errors.push('Для Short Stop Loss должен быть выше цены входа.');
+      }
+    }
+
+    if (Number.isFinite(tp) && tp > 0 && Number.isFinite(entry) && entry > 0) {
+      if (isLong && tp <= entry) {
+        errors.push('Для Long Take Profit должен быть выше цены входа.');
+      }
+
+      if (!isLong && tp >= entry) {
+        errors.push('Для Short Take Profit должен быть ниже цены входа.');
+      }
+    }
+
+    if (Number.isFinite(sl) && sl > 0 &&
+        Number.isFinite(tp) && tp > 0 &&
+        Number.isFinite(entry) && entry > 0) {
+      if (isLong && tp <= sl) {
+        errors.push('Для Long Take Profit должен быть выше Stop Loss.');
+      }
+
+      if (!isLong && tp >= sl) {
+        errors.push('Для Short Take Profit должен быть ниже Stop Loss.');
+      }
+    }
+
+    const hasValidSL =
+      Number.isFinite(sl) &&
+      sl > 0 &&
+      Number.isFinite(entry) &&
+      entry > 0 &&
+      (isLong ? sl < entry : sl > entry);
+
+    const riskUsd = hasValidSL && Number.isFinite(size) && size > 0
+      ? Math.abs(entry - sl) * size
+      : 0;
+
+    const riskPct = state.equity > 0
+      ? (riskUsd / state.equity) * 100
+      : 0;
+
+    const hasValidTP =
+      Number.isFinite(tp) &&
+      tp > 0 &&
+      Number.isFinite(entry) &&
+      entry > 0 &&
+      (isLong ? tp > entry : tp < entry);
+
+    const rewardUsd = hasValidTP && Number.isFinite(size) && size > 0
+      ? Math.abs(tp - entry) * size
+      : 0;
+
+    const rr = riskUsd > 0 && hasValidTP
+      ? rewardUsd / riskUsd
+      : 0;
+
+    if (hasValidSL && riskPct > state.maxRiskPct) {
+      errors.push(
+        `Риск ${riskPct.toFixed(2)}% превышает лимит ${state.maxRiskPct}%.`
+      );
+    }
+
+    if (Number.isFinite(lev) && lev > state.maxLev) {
+      errors.push(
+        `Плечо ${lev}x превышает установленный лимит ${state.maxLev}x.`
+      );
+    }
+
+    if (rr > 0 && rr < 1.5) {
+      warnings.push(`Низкое Risk/Reward: 1:${rr.toFixed(2)}.`);
+    }
+
+    if (state.orderSide === 'Short' && p.chg > 2.0) {
+      warnings.push('Возможный вход против восходящего движения за 24 часа.');
+    }
+
+    if (state.orderSide === 'Long' && p.chg < -2.0) {
+      warnings.push('Возможный вход против нисходящего движения за 24 часа.');
     }
 
     const rrEl = document.getElementById('oeRR');
     rrEl.textContent = rr > 0 ? '1 : ' + rr.toFixed(2) : '—';
     rrEl.className = rr >= 1.5 ? 'green' : 'amber';
-
-    // Trading Guard real-time evaluation
-    const riskPct = (riskUsd / state.equity) * 100;
-    const warnings = [];
-    if (state.reqSL && (isNaN(sl) || sl <= 0)) warnings.push('Stop Loss missing.');
-    if (riskPct > state.maxRiskPct) warnings.push(`Risk (${riskPct.toFixed(1)}%) exceeds ${state.maxRiskPct}% limit.`);
-    if (lev > state.maxLev) warnings.push(`Leverage (${lev}x) exceeds ${state.maxLev}x cap.`);
-    if (rr > 0 && rr < 1.5) warnings.push(`Poor Risk/Reward (1:${rr.toFixed(2)}).`);
-    if (state.orderSide === 'Short' && p.chg > 2.0) warnings.push('Entry against higher-timeframe bullish trend.');
 
     const gBox = document.getElementById('oeGuardBox');
     const gTitle = document.getElementById('oeGuardTitle');
@@ -2571,40 +2791,218 @@
     const topPill = document.getElementById('topGuardPill');
     const topTxt = document.getElementById('topGuardText');
 
-    if (warnings.length > 0) {
-      gBox.classList.add('warn');
-      gTitle.textContent = 'Trading Guard Warning';
-      gMsg.textContent = warnings[0];
-      topPill.classList.add('warn');
-      topTxt.textContent = 'Guard: ' + warnings.length + ' Warning' + (warnings.length > 1 ? 's' : '');
+    const messages = [...errors, ...warnings];
+
+    gBox.classList.toggle('warn', errors.length > 0 || warnings.length > 0);
+    topPill.classList.toggle('warn', errors.length > 0 || warnings.length > 0);
+
+    if (errors.length > 0) {
+      gTitle.textContent = 'Trading Guard: Order Blocked';
+      gMsg.textContent = messages.join(' ');
+      topTxt.textContent = `Guard: ${errors.length} Blocking Error(s)`;
+    } else if (warnings.length > 0) {
+      gTitle.textContent = 'Trading Guard: Warning';
+      gMsg.textContent = messages.join(' ');
+      topTxt.textContent = `Guard: ${warnings.length} Warning(s)`;
     } else {
-      gBox.classList.remove('warn');
       gTitle.textContent = 'Trading Guard: Checks Passed';
-      gMsg.textContent = `Risk ${riskPct.toFixed(2)}% of equity · R:R 1:${rr.toFixed(2)} · Within limits.`;
-      topPill.classList.remove('warn');
+      gMsg.textContent =
+`Риск ${riskPct.toFixed(4)}% капитала · ` +
+        (rr > 0 ? `R:R 1:${rr.toFixed(2)}` : 'R:R не рассчитан') +
+        ' · Ограничения соблюдены.';
       topTxt.textContent = 'Trading Guard: Active';
     }
+
+    return {
+      valid: errors.length === 0,
+      errors,
+      warnings,
+      entry,
+      size,
+      sl: hasValidSL ? sl : 0,
+      tp: hasValidTP ? tp : 0,
+      lev,
+      riskUsd,
+      riskPct,
+      rr
+    };
   }
 
   document.getElementById('submitOrderBtn').addEventListener('click', () => {
     const p = state.activePair;
-    const entry = parseFloat(document.getElementById('oeEntry').value) || p.price;
-    const size = parseFloat(document.getElementById('oeSize').value) || 0;
-    const sl = parseFloat(document.getElementById('oeSL').value) || 0;
-    const tp = parseFloat(document.getElementById('oeTP').value) || 0;
+    const check = updateOrderCalculations();
 
-    if (size <= 0) { showToast('Enter a valid order size.'); return; }
+    if (!check.valid) {
+      showToast('Trading Guard заблокировал ордер. Проверь условия.');
+      return;
+    }
+
+    const executionPrice = state.orderType === 'Market'
+      ? p.price
+      : check.entry;
+
+    const orderId = Date.now();
+    const time = new Date().toTimeString().slice(0, 8);
 
     if (state.orderType === 'Market') {
-      positions.unshift({ id: Date.now(), sym: p.sym, side: state.orderSide, entry: p.price, size, sl, tp });
-      orderHistory.unshift({ sym: p.sym, side: state.orderSide, type: 'Market', price: p.price, size, status: 'Filled', time: new Date().toTimeString().slice(0, 8) });
-      showToast(`Simulated ${state.orderSide} opened: ${size} ${p.base} @ ${fmtPrice(p.price, p.dec)}`);
+      positions.unshift({
+        id: orderId,
+        sym: p.sym,
+        side: state.orderSide,
+        entry: executionPrice,
+        size: check.size,
+        sl: check.sl,
+        tp: check.tp
+      });
+
+      orderHistory.unshift({
+        sym: p.sym,
+        side: state.orderSide,
+        type: 'Market',
+        price: executionPrice,
+        size: check.size,
+        status: 'Filled',
+        time
+      });
+
+      showToast(
+        `Simulated ${state.orderSide} opened: ${check.size} ${p.base} @ ${fmtPrice(executionPrice, p.dec)}`
+      );
     } else {
-      activeOrders.unshift({ id: Date.now(), sym: p.sym, side: state.orderSide, type: 'Limit', price: entry, size, sl, tp, time: new Date().toTimeString().slice(0, 8) });
-      showToast(`Simulated Limit ${state.orderSide} placed @ ${fmtPrice(entry, p.dec)}`);
+      activeOrders.unshift({
+        id: orderId,
+        sym: p.sym,
+        side: state.orderSide,
+        type: 'Limit',
+        price: executionPrice,
+        size: check.size,
+        sl: check.sl,
+        tp: check.tp,
+        time
+      });
+
+      showToast(
+        `Simulated Limit ${state.orderSide} placed @ ${fmtPrice(executionPrice, p.dec)}`
+      );
     }
+
     renderBottomPanel();
   });
+
+
+  // ================= POSITION GUARDIAN =================
+  // Paper-trading monitor. It never submits or closes orders automatically.
+  const guardianAlertState = new Map();
+
+  function getPositionGuardianSnapshot() {
+    let totalRisk = 0;
+    let withoutValidSL = 0;
+    const items = [];
+
+    positions.forEach(pos => {
+      const market = PAIRS.find(pair => pair.sym === pos.sym);
+      if (!market) return;
+
+      const price = Number(market.price);
+      const entry = Number(pos.entry);
+      const size = Number(pos.size);
+      if (![price, entry, size].every(Number.isFinite) || price <= 0 || entry <= 0 || size <= 0) return;
+
+      const isLong = pos.side === 'Long';
+      const pnl = (isLong ? price - entry : entry - price) * size;
+      const sl = Number(pos.sl);
+      const tp = Number(pos.tp);
+      const hasSL = Number.isFinite(sl) && sl > 0;
+      const hasTP = Number.isFinite(tp) && tp > 0;
+      const validSL = hasSL && (isLong ? sl < entry : sl > entry);
+      const validTP = hasTP && (isLong ? tp > entry : tp < entry);
+      const risk = validSL ? Math.abs(entry - sl) * size : 0;
+
+      if (validSL) totalRisk += risk;
+      else withoutValidSL++;
+
+      const slHit = validSL && (isLong ? price <= sl : price >= sl);
+      const tpHit = validTP && (isLong ? price >= tp : price <= tp);
+      const slDistancePct = validSL ? Math.abs(price - sl) / price * 100 : null;
+      const tpDistancePct = validTP ? Math.abs(price - tp) / price * 100 : null;
+
+      let status = 'NORMAL';
+      let alertKey = '';
+      if (slHit) { status = 'STOP LOSS REACHED'; alertKey = 'sl-hit'; }
+      else if (tpHit) { status = 'TAKE PROFIT REACHED'; alertKey = 'tp-hit'; }
+      else if (validSL && slDistancePct <= 0.5) { status = 'STOP LOSS NEAR'; alertKey = 'sl-near'; }
+      else if (validTP && tpDistancePct <= 0.5) { status = 'TAKE PROFIT NEAR'; alertKey = 'tp-near'; }
+
+      const previous = guardianAlertState.get(pos.id);
+      if (alertKey && previous !== alertKey) {
+        const messages = {
+          'sl-hit': `${pos.sym}: цена достигла уровня Stop Loss. Проверь paper-позицию.`,
+          'tp-hit': `${pos.sym}: цена достигла уровня Take Profit. Проверь paper-позицию.`,
+          'sl-near': `${pos.sym}: цена приблизилась к Stop Loss (0,5%).`,
+          'tp-near': `${pos.sym}: цена приблизилась к Take Profit (0,5%).`
+        };
+        showToast(messages[alertKey]);
+      }
+      if (alertKey) guardianAlertState.set(pos.id, alertKey);
+      else guardianAlertState.delete(pos.id);
+
+      items.push({ pos, market, price, pnl, risk, status, slDistancePct, tpDistancePct });
+    });
+
+    const equity = Number(state.equity) || 0;
+    return {
+      items,
+      totalRisk,
+      riskPct: equity > 0 ? totalRisk / equity * 100 : 0,
+      withoutValidSL
+    };
+  }
+
+  function renderPositionGuardian() {
+    if (state.bottomTab !== 'positions') return;
+    const host = document.getElementById('bottomContent');
+    if (!host) return;
+
+    const snapshot = getPositionGuardianSnapshot();
+    const existing = document.getElementById('positionGuardianPanel');
+    if (existing) existing.remove();
+
+    const panel = document.createElement('section');
+    panel.id = 'positionGuardianPanel';
+    panel.style.cssText = 'margin-top:12px;padding:12px 14px;background:#111b2b;border:1px solid #263247;border-radius:8px;';
+    const rows = snapshot.items.map(item => {
+      const isAlert = item.status !== 'NORMAL';
+      const statusColor = item.status.includes('LOSS') || item.status.includes('REACHED')
+        ? (item.status.includes('TAKE') ? '#34d399' : '#fb7185')
+        : (isAlert ? '#fbbf24' : '#34d399');
+      return `<div style="display:grid;grid-template-columns:1.2fr 1.2fr 1fr 1fr;gap:8px;padding:7px 0;border-top:1px solid #263247;font-size:11px;">
+        <span>${item.pos.sym} · ${item.pos.side}</span>
+        <span style="color:${statusColor};font-weight:600;">${item.status}</span>
+        <span class="${item.pnl >= 0 ? 'green' : 'red'}">${item.pnl >= 0 ? '+' : ''}${item.pnl.toFixed(2)} USDT</span>
+        <span class="muted">${item.slDistancePct === null ? 'SL not set' : `SL ${item.slDistancePct.toFixed(2)}%`}</span>
+      </div>`;
+    }).join('');
+
+    panel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <strong style="font-size:12px;color:#e5eaf3;">POSITION GUARDIAN</strong>
+        <span style="font-size:10px;color:#34d399;">PAPER MONITORING</span>
+      </div>
+      <div style="display:flex;gap:22px;flex-wrap:wrap;margin:12px 0;">
+        <div><div class="muted" style="font-size:10px;">OPEN POSITIONS</div><strong>${snapshot.items.length}</strong></div>
+        <div><div class="muted" style="font-size:10px;">TOTAL RISK TO VALID SL</div><strong>${snapshot.totalRisk.toFixed(2)} USDT</strong></div>
+        <div><div class="muted" style="font-size:10px;">EQUITY RISK</div><strong>${snapshot.riskPct.toFixed(4)}%</strong></div>
+        <div><div class="muted" style="font-size:10px;">WITHOUT VALID SL</div><strong style="color:${snapshot.withoutValidSL ? '#fbbf24' : '#34d399'};">${snapshot.withoutValidSL}</strong></div>
+      </div>
+      ${rows || '<div class="muted" style="font-size:11px;">Нет открытых paper-позиций.</div>'}
+      <div class="muted" style="margin-top:9px;font-size:10px;">Alerts only · Automatic closing disabled · Risk is estimated from entry-to-SL distance.</div>
+    `;
+    host.appendChild(panel);
+  }
+
+  function runPositionGuardian() {
+    renderPositionGuardian();
+  }
 
   // ================= BOTTOM ACTIVITY PANEL =================
   function renderBottomPanel() {
@@ -2613,7 +3011,7 @@
     const el = document.getElementById('bottomContent');
 
     if (state.bottomTab === 'positions') {
-      if (!positions.length) { el.innerHTML = '<div class="muted" style="padding:16px;">No open simulated positions.</div>'; return; }
+      if (!positions.length) { el.innerHTML = '<div class="muted" style="padding:16px;">No open simulated positions.</div>'; renderPositionGuardian(); return; }
       el.innerHTML = `
         <table class="data-table">
           <thead>
@@ -2710,6 +3108,7 @@
         </div>
       `;
     }
+    renderPositionGuardian();
   }
 
   window.closePosition = function(id) {
@@ -2765,8 +3164,24 @@
     const volH = Math.max(40, h * 0.16);
     const chartH = h - padT - padB - volH - 8;
 
-    const candles = state.candles;
-    if (!candles.length) return;
+    const allCandles = state.candles;
+if (!allCandles.length) return;
+
+const visibleCount = Math.max(
+  state.chartMinVisibleCount,
+  Math.min(state.chartMaxVisibleCount, state.chartVisibleCount)
+);
+
+const endIndex = Math.max(
+  0,
+  allCandles.length - Math.max(0, state.chartOffset)
+);
+
+const startIndex = Math.max(0, endIndex - visibleCount);
+
+const candles = allCandles.slice(startIndex, endIndex);
+
+if (!candles.length) return;
 
     let minP = Infinity, maxP = -Infinity, maxV = 0;
     candles.forEach(c => {
@@ -2774,15 +3189,25 @@
       if (c.high > maxP) maxP = c.high;
       if (c.vol > maxV) maxV = c.vol;
     });
-    const range = (maxP - minP) || 1;
-    minP -= range * 0.08;
-    maxP += range * 0.08;
+    const rawRange = (maxP - minP) || Math.max(Math.abs(maxP) * 0.001, 1);
+    const midP = (maxP + minP) / 2;
+    const baseRange = rawRange * 1.16;
+    const scaledRange = baseRange * Math.max(0.25, Math.min(8, state.chartPriceScale || 1));
+    const priceShift = (state.chartPriceShift || 0) * scaledRange;
+    minP = midP - scaledRange / 2 + priceShift;
+    maxP = midP + scaledRange / 2 + priceShift;
 
-    chartMeta = { padL, padR, padT, padB, minP, maxP, chartH, chartW };
+    chartMeta = {
+      padL, padR, padT, padB, minP, maxP, chartH, chartW,
+      startIndex, visibleCount: candles.length,
+      endIndex, stepX: chartW / candles.length,
+      plotRight: padL + chartW,
+      plotBottom: padT + chartH
+    };
 
     const yForPrice = p => padT + ((maxP - p) / (maxP - minP)) * chartH;
-    const stepX = chartW / candles.length;
-    const xForIdx = i => padL + (i + 0.5) * stepX;
+   const stepX = chartW / candles.length;
+const xForIdx = i => padL + (i + 0.5) * stepX;
 
     // Subtle NEXUS AI watermark
     ctx.save();
@@ -2807,17 +3232,25 @@
       ctx.fillText(fmtPrice(priceVal, state.activePair.dec), w - padR + 7, y + 4);
     }
 
-    // Vertical time gridlines
-    const timeStep = 8;
+    // Time gridlines use the real Binance candle timestamps (UTC), not synthetic labels.
+    const labelCount = Math.max(2, Math.min(8, Math.floor(chartW / 115)));
+    const timeStep = Math.max(1, Math.floor((candles.length - 1) / (labelCount - 1)));
+    const labelled = new Set();
     for (let i = 0; i < candles.length; i += timeStep) {
       const x = Math.round(xForIdx(i)) + 0.5;
       ctx.beginPath();
       ctx.moveTo(x, padT);
       ctx.lineTo(x, h - padB);
       ctx.stroke();
-      const hr = (8 + Math.floor(i / 4)) % 24;
-      const lbl = String(hr).padStart(2, '0') + ':00';
-      ctx.fillText(lbl, x - 16, h - 8);
+      const date = new Date(candles[i].time * 1000);
+      const intraday = state.timeframe !== '1D';
+      const lbl = intraday
+        ? date.toLocaleString(undefined, {hour:'2-digit', minute:'2-digit', timeZone:'UTC'})
+        : date.toLocaleDateString(undefined, {day:'2-digit', month:'short', timeZone:'UTC'});
+      if (!labelled.has(lbl)) {
+        ctx.fillText(lbl, Math.max(padL, Math.min(w - padR - 38, x - 18)), h - 8);
+        labelled.add(lbl);
+      }
     }
 
     // Support & Resistance levels (AI)
@@ -2846,16 +3279,22 @@
     state.drawings.hlines.forEach(pr => drawHLevel(pr, '#9b7cf0', 'H-LINE'));
 
     // User trend lines
-    ctx.save();
-    ctx.strokeStyle = '#9b7cf0';
-    ctx.lineWidth = 1.5;
-    state.drawings.trends.forEach(tr => {
-      ctx.beginPath();
-      ctx.moveTo(xForIdx(tr.i1), yForPrice(tr.p1));
-      ctx.lineTo(xForIdx(tr.i2), yForPrice(tr.p2));
-      ctx.stroke();
-    });
-    ctx.restore();
+ctx.save();
+ctx.beginPath();
+ctx.rect(padL, padT, chartW, chartH);
+ctx.clip();
+ctx.strokeStyle = '#9b7cf0';
+ctx.lineWidth = 1.5;
+state.drawings.trends.forEach(tr => {
+  if (!Number.isFinite(tr.i1) || !Number.isFinite(tr.i2) || !Number.isFinite(tr.p1) || !Number.isFinite(tr.p2)) return;
+  const localI1 = tr.i1 - startIndex;
+  const localI2 = tr.i2 - startIndex;
+  ctx.beginPath();
+  ctx.moveTo(xForIdx(localI1), yForPrice(tr.p1));
+  ctx.lineTo(xForIdx(localI2), yForPrice(tr.p2));
+  ctx.stroke();
+});
+ctx.restore();
 
     // Volume histogram
     const volBaseY = h - padB;
@@ -2920,17 +3359,40 @@
     ctx.fillText(fmtPrice(last.close, state.activePair.dec), w - padR + 6, lastY + 4);
 
     // Countdown timer directly below price marker
-    const candleCloseMs = last.closeTime || (last.time * 1000 + timeframeMs(state.timeframe));
-    const countdownSec = Math.max(0, Math.ceil((candleCloseMs - Date.now()) / 1000));
-    const mins = String(Math.floor(countdownSec / 60)).padStart(2, '0');
-    const secs = String(countdownSec % 60).padStart(2, '0');
+    
+const candleDuration = timeframeMs(state.timeframe);
+
+// Время закрытия текущей свечи
+const candleCloseMs = last.time * 1000 + candleDuration;
+
+// Оставшееся время
+const countdownSec = Math.max(
+    0,
+    Math.ceil((candleCloseMs - Date.now()) / 1000)
+);
+
+// Формат ЧЧ:ММ:СС
+const hours = String(
+    Math.floor(countdownSec / 3600)
+).padStart(2, '0');
+
+const mins = String(
+    Math.floor((countdownSec % 3600) / 60)
+).padStart(2, '0');
+
+const secs = String(
+    countdownSec % 60
+).padStart(2, '0');
+
+const countdownText = `${hours}:${mins}:${secs}`;
+
     ctx.fillStyle = '#141115';
     ctx.fillRect(w - padR + 2, lastY + 11, padR - 4, 16);
     ctx.strokeStyle = '#221e23';
     ctx.strokeRect(w - padR + 2, lastY + 11, padR - 4, 16);
     ctx.fillStyle = '#c9c3c7';
     ctx.font = '10px "JetBrains Mono"';
-    ctx.fillText('00:' + mins + ':' + secs, w - padR + 9, lastY + 22);
+    ctx.fillText(countdownText, w - padR + 9, lastY + 22);
     ctx.restore();
 
     // Crosshair
@@ -2959,34 +3421,238 @@
     document.getElementById('ovV').textContent = Math.round(disp.vol);
   }
 
-  // Chart mouse interaction & drawing
-  canvas.addEventListener('mousemove', e => {
+  // Chart interaction: cursor-anchored zoom, drag-to-pan and independent price-scale control.
+  let chartPointer = null;
+  let chartMoved = false;
+
+  function clampChartViewport() {
+    const total = state.candles.length;
+    const minCount = Math.min(state.chartMinVisibleCount, total || state.chartMinVisibleCount);
+    state.chartVisibleCount = Math.max(minCount, Math.min(state.chartMaxVisibleCount, state.chartVisibleCount));
+    const maxOffset = Math.max(0, total - Math.min(total, state.chartVisibleCount));
+    state.chartOffset = Math.round(Math.max(0, Math.min(maxOffset, state.chartOffset)));
+  }
+
+  let chartHistoryLoading = false;
+  let chartHistoryExhausted = false;
+  let chartHistoryKey = '';
+  let chartHistoryRequestId = 0;
+
+  function updateChartHistoryStatus() {
+    const el = document.getElementById('chartHistoryStatus');
+    if (!el) return;
+    el.textContent = chartHistoryLoading ? 'Загрузка истории…' : (chartHistoryExhausted ? 'Начало истории' : '');
+  }
+
+  async function loadOlderChartCandles() {
+    if (chartHistoryLoading || chartHistoryExhausted || !state.candles.length) return;
+    const pairKey = state.activePair.base + 'USDT';
+    const tfKey = state.timeframe;
+    const requestKey = pairKey + ':' + tfKey;
+    if (chartHistoryKey !== requestKey) return;
+    chartHistoryLoading = true;
+    const historyRequestId = ++chartHistoryRequestId;
+    updateChartHistoryStatus();
+    const firstTime = state.candles[0].time;
+    try {
+      const url = `${BINANCE_REST}/api/v3/klines?symbol=${pairKey}&interval=${binanceInterval(tfKey)}&endTime=${firstTime * 1000 - 1}&limit=500`;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const rows = await response.json();
+      if (historyRequestId !== chartHistoryRequestId || requestKey !== state.activePair.base + 'USDT:' + state.timeframe) return;
+      const older = rows.map(k => ({
+        time: Math.floor(Number(k[0]) / 1000), closeTime: Number(k[6]),
+        open: Number(k[1]), high: Number(k[2]), low: Number(k[3]), close: Number(k[4]), vol: Number(k[5])
+      })).filter(c => Number.isFinite(c.time) && c.time < firstTime);
+      if (!older.length) { chartHistoryExhausted = true; return; }
+      const oldLength = state.candles.length;
+      state.candles = older.concat(state.candles);
+      const added = state.candles.length - oldLength;
+      // Keep the same visible candles on screen after prepending older data.
+      state.chartOffset += added;
+      state.drawings.trends.forEach(line => { line.i1 += added; line.i2 += added; });
+      if (state.pendingTrendStart) state.pendingTrendStart.i1 += added;
+      if (older.length < 500) chartHistoryExhausted = true;
+      clampChartViewport();
+      drawChart();
+    } catch (err) {
+      console.warn('Could not load older chart candles:', err);
+      showToast('Не удалось подгрузить историю графика. Попробуй ещё раз.', 'error');
+    } finally {
+      if (historyRequestId === chartHistoryRequestId) {
+        chartHistoryLoading = false;
+        updateChartHistoryStatus();
+      }
+    }
+  }
+
+  function maybeLoadOlderChartCandles() {
+    const maxOffset = Math.max(0, state.candles.length - Math.min(state.candles.length, state.chartVisibleCount));
+    if (state.chartOffset >= maxOffset - 8) loadOlderChartCandles();
+  }
+
+  function zoomChart(factor) {
+    if (!state.candles.length || !chartMeta) return;
+    const oldCount = chartMeta.visibleCount || state.chartVisibleCount;
+    const nextCount = Math.max(state.chartMinVisibleCount, Math.min(state.chartMaxVisibleCount, Math.round(oldCount * factor)));
+    if (nextCount === oldCount) return;
+    const centerIndex = chartMeta.startIndex + oldCount / 2;
+    const newEnd = centerIndex + nextCount / 2;
+    state.chartVisibleCount = nextCount;
+    state.chartOffset = state.candles.length - newEnd;
+    clampChartViewport();
+    maybeLoadOlderChartCandles();
+    drawChart();
+  }
+
+  function goToLiveChart() {
+    state.chartOffset = 0;
+    state.chartPriceScale = 1;
+    state.chartPriceShift = 0;
+    state.hoverIdx = -1;
+    state.hoverY = -1;
+    drawChart();
+  }
+
+  document.getElementById('chartZoomOut')?.addEventListener('click', () => zoomChart(1.25));
+  document.getElementById('chartZoomIn')?.addEventListener('click', () => zoomChart(0.8));
+  document.getElementById('chartGoLive')?.addEventListener('click', goToLiveChart);
+
+  function chartPoint(e) {
     const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const stepX = chartMeta.chartW / state.candles.length;
-    const idx = Math.floor((x - chartMeta.padL) / stepX);
-    state.hoverIdx = Math.max(0, Math.min(state.candles.length - 1, idx));
-    state.hoverY = y;
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    if (!state.candles.length || e.button !== 0) return;
+    const pt = chartPoint(e);
+    const onPriceScale = pt.x >= chartMeta.plotRight && pt.x <= canvas.clientWidth;
+    if (onPriceScale) {
+      chartPointer = { id: e.pointerId, mode: 'price', startY: pt.y, startScale: state.chartPriceScale };
+      chartMoved = false;
+      canvas.setPointerCapture(e.pointerId);
+      canvas.style.cursor = 'ns-resize';
+      e.preventDefault();
+      return;
+    }
+    if (pt.x < chartMeta.padL || pt.x > chartMeta.plotRight || pt.y < chartMeta.padT || pt.y > chartMeta.plotBottom) return;
+    if (state.tool === 'crosshair') {
+      chartPointer = { id: e.pointerId, mode: 'pan', startX: pt.x, startY: pt.y, startOffset: state.chartOffset, startPriceShift: state.chartPriceShift || 0, axis: null };
+      chartMoved = false;
+      canvas.setPointerCapture(e.pointerId);
+      canvas.style.cursor = 'grabbing';
+      e.preventDefault();
+    }
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!chartMeta || !state.candles.length) return;
+    const pt = chartPoint(e);
+    if (chartPointer && chartPointer.id === e.pointerId) {
+      if (chartPointer.mode === 'pan') {
+        const dx = pt.x - chartPointer.startX;
+        const dy = pt.y - chartPointer.startY;
+        if (!chartPointer.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 3) {
+          chartPointer.axis = Math.abs(dy) > Math.abs(dx) ? 'vertical' : 'horizontal';
+        }
+        if (chartPointer.axis) chartMoved = true;
+        if (chartPointer.axis === 'horizontal') {
+          const bars = Math.round(dx / Math.max(1, chartMeta.stepX));
+          const wantedOffset = chartPointer.startOffset + bars;
+          state.chartOffset = wantedOffset;
+          clampChartViewport();
+          maybeLoadOlderChartCandles();
+          drawChart();
+        } else if (chartPointer.axis === 'vertical') {
+          const range = Math.max(0.00000001, chartMeta.maxP - chartMeta.minP);
+          state.chartPriceShift = chartPointer.startPriceShift + (dy / Math.max(1, chartMeta.chartH));
+          drawChart();
+        }
+      } else if (chartPointer.mode === 'price') {
+        const dy = pt.y - chartPointer.startY;
+        if (Math.abs(dy) > 2) chartMoved = true;
+        state.chartPriceScale = Math.max(0.25, Math.min(8, chartPointer.startScale * Math.exp(dy * 0.009)));
+        drawChart();
+      }
+      return;
+    }
+    const insidePlot = pt.x >= chartMeta.padL && pt.x <= chartMeta.plotRight && pt.y >= chartMeta.padT && pt.y <= chartMeta.plotBottom;
+    if (!insidePlot) {
+      state.hoverIdx = -1;
+      state.hoverY = -1;
+      canvas.style.cursor = pt.x >= chartMeta.plotRight ? 'ns-resize' : (state.tool === 'crosshair' ? 'grab' : 'crosshair');
+      drawChart();
+      return;
+    }
+    const localIdx = Math.floor((pt.x - chartMeta.padL) / chartMeta.stepX);
+    state.hoverIdx = Math.max(0, Math.min(chartMeta.visibleCount - 1, localIdx));
+    state.hoverY = pt.y;
+    canvas.style.cursor = state.tool === 'crosshair' ? 'grab' : 'crosshair';
     drawChart();
   });
 
-  canvas.addEventListener('mouseleave', () => {
+  function finishChartPointer(e) {
+    if (!chartPointer || chartPointer.id !== e.pointerId) return;
+    const wasDrag = chartMoved;
+    chartPointer = null;
+    state.suppressChartClick = wasDrag;
+    canvas.style.cursor = state.tool === 'crosshair' ? 'grab' : 'crosshair';
+    if (wasDrag) setTimeout(() => { state.suppressChartClick = false; }, 0);
+  }
+  canvas.addEventListener('pointerup', finishChartPointer);
+  canvas.addEventListener('pointercancel', finishChartPointer);
+
+  canvas.addEventListener('pointerleave', () => {
+    if (chartPointer) return;
     state.hoverIdx = -1;
     state.hoverY = -1;
     drawChart();
   });
 
-  canvas.addEventListener('click', e => {
-    if (state.tool === 'crosshair') return;
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    if (y < chartMeta.padT || y > chartMeta.padT + chartMeta.chartH) return;
-    const price = chartMeta.maxP - ((y - chartMeta.padT) / chartMeta.chartH) * (chartMeta.maxP - chartMeta.minP);
-    const stepX = chartMeta.chartW / state.candles.length;
-    const idx = Math.max(0, Math.min(state.candles.length - 1, Math.floor((x - chartMeta.padL) / stepX)));
+  canvas.addEventListener('wheel', e => {
+    if (!state.candles.length || !chartMeta) return;
+    e.preventDefault();
+    const pt = chartPoint(e);
+    if (pt.x >= chartMeta.plotRight) {
+      // Wheel over the price scale changes vertical zoom.
+      state.chartPriceScale = Math.max(0.25, Math.min(8, state.chartPriceScale * Math.exp(e.deltaY * 0.0015)));
+      drawChart();
+      return;
+    }
+    if (pt.x < chartMeta.padL || pt.x > chartMeta.plotRight || pt.y < chartMeta.padT || pt.y > chartMeta.plotBottom) return;
+    const oldCount = chartMeta.visibleCount;
+    const nextCount = Math.max(state.chartMinVisibleCount, Math.min(state.chartMaxVisibleCount, Math.round(oldCount * Math.exp(e.deltaY * 0.0012))));
+    if (nextCount === oldCount) return;
+    const anchorFraction = Math.max(0, Math.min(1, (pt.x - chartMeta.padL) / chartMeta.chartW));
+    const anchorIndex = chartMeta.startIndex + anchorFraction * oldCount;
+    const newEnd = anchorIndex + (1 - anchorFraction) * nextCount;
+    state.chartVisibleCount = nextCount;
+    state.chartOffset = state.candles.length - newEnd;
+    clampChartViewport();
+    maybeLoadOlderChartCandles();
+    drawChart();
+  }, { passive: false });
 
+  canvas.addEventListener('dblclick', e => {
+    const pt = chartPoint(e);
+    if (pt.x >= chartMeta.plotRight) state.chartPriceScale = 1;
+    else {
+      state.chartVisibleCount = 80;
+      state.chartOffset = 0;
+      state.chartPriceScale = 1;
+      state.chartPriceShift = 0;
+    }
+    clampChartViewport();
+    drawChart();
+  });
+
+  canvas.addEventListener('click', e => {
+    if (state.suppressChartClick || state.tool === 'crosshair') return;
+    const pt = chartPoint(e);
+    if (pt.x < chartMeta.padL || pt.x > chartMeta.plotRight || pt.y < chartMeta.padT || pt.y > chartMeta.plotBottom) return;
+    const price = chartMeta.maxP - ((pt.y - chartMeta.padT) / chartMeta.chartH) * (chartMeta.maxP - chartMeta.minP);
+    const localIdx = Math.max(0, Math.min(chartMeta.visibleCount - 1, Math.floor((pt.x - chartMeta.padL) / chartMeta.stepX)));
+    const idx = chartMeta.startIndex + localIdx;
     if (state.tool === 'hline') {
       state.drawings.hlines.push(price);
       showToast('Horizontal level added at ' + fmtPrice(price, state.activePair.dec));
@@ -3009,6 +3675,14 @@
       btn.classList.add('active');
       state.timeframe = btn.dataset.tf;
       state.candles = [];
+      state.chartOffset = 0;
+      state.chartVisibleCount = 80;
+      state.chartPriceScale = 1;
+      state.chartPriceShift = 0;
+      chartHistoryKey = state.activePair.base + 'USDT:' + state.timeframe;
+      chartHistoryExhausted = false;
+      state.hoverIdx = -1;
+      state.hoverY = -1;
       drawChart();
       loadLiveMarket(state.activePair);
     });
@@ -3143,12 +3817,31 @@
   });
 
   // ================= SETTINGS =================
+
   document.getElementById('saveSettingsBtn').addEventListener('click', () => {
-    state.maxRiskPct = parseFloat(document.getElementById('setMaxRisk').value) || 2.0;
-    state.maxLev = parseInt(document.getElementById('setMaxLev').value, 10) || 10;
+    const riskValue = Number(document.getElementById('setMaxRisk').value);
+    const levValue = Number(document.getElementById('setMaxLev').value);
+
+    if (!Number.isFinite(riskValue) || riskValue <= 0 || riskValue > 100) {
+      showToast('Max Risk должен быть больше 0 и не превышать 100%.');
+      return;
+    }
+
+    if (!Number.isInteger(levValue) || levValue < 1 || levValue > 125) {
+      showToast('Плечо должно быть целым числом от 1 до 125.');
+      return;
+    }
+
+    state.maxRiskPct = riskValue;
+    state.maxLev = levValue;
     state.reqSL = document.getElementById('setReqSL').checked;
-    document.getElementById('guardMaxRiskDisplay').textContent = state.maxRiskPct.toFixed(1) + '% Equity';
-    document.getElementById('guardMaxLevDisplay').textContent = state.maxLev + 'x Max';
+
+    document.getElementById('guardMaxRiskDisplay').textContent =
+      state.maxRiskPct.toFixed(1) + '% Equity';
+
+    document.getElementById('guardMaxLevDisplay').textContent =
+      state.maxLev + 'x Max';
+
     updateOrderCalculations();
     showToast('Trading Guard risk rules updated.');
   });
@@ -3177,11 +3870,11 @@
   let liveLastPrice = null;
 
   function binanceInterval(tf) {
-    return ({'1m':'1m','5m':'5m','15m':'15m','1H':'1h','4H':'4h','1D':'1d'})[tf] || '4h';
+    return ({'1m':'1m','5m':'5m','15m':'15m','30m':'30m','1H':'1h','2H':'2h','4H':'4h','1D':'1d'})[tf] || '4h';
   }
 
   function timeframeMs(tf) {
-    return ({'1m':60000,'5m':300000,'15m':900000,'1H':3600000,'4H':14400000,'1D':86400000})[tf] || 14400000;
+    return ({'1m':60000,'5m':300000,'15m':900000,'30m':1800000,'1H':3600000,'2H':7200000,'4H':14400000,'1D':86400000})[tf] || 14400000;
   }
 
   function setLiveStatus(text, ok) {
@@ -3218,6 +3911,7 @@
       last.low = Math.min(last.low, price);
     }
     renderWatchlist();
+    runPositionGuardian();
     if (document.getElementById('view-terminal').classList.contains('active')) drawChart();
   }
 
@@ -3241,9 +3935,18 @@
       // Update the currently forming candle, or finalize it when k.x is true.
       state.candles[state.candles.length - 1] = candle;
     } else if (!last || candle.time > last.time) {
-      // A new interval has started. Append it without reloading the page.
+      // A new interval has started. Keep a historical viewport anchored while live candles arrive.
       state.candles.push(candle);
-      if (state.candles.length > 120) state.candles.shift();
+      if (state.chartOffset > 0) {
+        // Keep a historical viewport anchored while live candles arrive.
+        state.chartOffset += 1;
+      }
+      if (state.candles.length > 5000) {
+        state.candles.shift();
+        state.drawings.trends.forEach(line => { line.i1 -= 1; line.i2 -= 1; });
+        if (state.pendingTrendStart) state.pendingTrendStart.i1 -= 1;
+      }
+      clampChartViewport();
     } else {
       // Ignore out-of-order updates for candles older than the current one.
       return;
@@ -3308,10 +4011,15 @@
     const requestId = ++liveRequestId;
     const symbol = pair.base + 'USDT';
     const interval = binanceInterval(state.timeframe);
+    chartHistoryKey = symbol + ':' + state.timeframe;
+    chartHistoryRequestId += 1;
+    chartHistoryExhausted = false;
+    chartHistoryLoading = false;
+    updateChartHistoryStatus();
     setLiveStatus('ПОДКЛЮЧЕНИЕ BINANCE', false);
     try {
       const [kRes, tRes, dRes] = await Promise.all([
-        fetch(`${BINANCE_REST}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=120`),
+        fetch(`${BINANCE_REST}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=500`),
         fetch(`${BINANCE_REST}/api/v3/ticker/24hr?symbol=${symbol}`),
         fetch(`${BINANCE_REST}/api/v3/depth?symbol=${symbol}&limit=20`)
       ]);
