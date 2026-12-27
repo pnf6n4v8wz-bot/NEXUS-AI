@@ -1583,6 +1583,35 @@
     .grid-2 { grid-template-columns: 1fr; }
     .grid-5 { grid-template-columns: repeat(2, 1fr); }
   }
+
+/* NEXUS drawing workspace */
+.chart-tools-extra{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 10px;background:var(--bg-panel);border-bottom:1px solid var(--border-panel)}
+.chart-tools-extra select,.chart-tools-extra input{height:27px;background:#100d14;color:#ddd5e4;border:1px solid #39313f;border-radius:5px;padding:3px 7px;font:11px var(--font-ui)}
+.chart-tools-extra input[type=color]{width:34px;padding:2px;cursor:pointer}
+.chart-tools-extra button{height:27px;padding:0 9px;border:1px solid #39313f;border-radius:5px;background:#17121c;color:#cfc5d8;font:11px var(--font-ui);cursor:pointer}
+.chart-tools-extra button:hover{border-color:#9b7cf0;color:#fff}
+.chart-tools-extra .tool-setting-label{font-size:10px;color:#928898}
+.chart-tools-extra .tool-separator{height:19px;width:1px;background:#39313f;margin:0 2px}
+.tool-btn[data-tool]{min-width:34px}
+@media(max-width:900px){.chart-tools-extra{gap:4px}.chart-tools-extra select{max-width:112px}}
+
+
+/* TradingView-inspired compact left drawing dock */
+.chart-toolbar-right{margin-left:auto}
+.chart-type-select{height:27px;max-width:132px;background:#100d14;color:#ddd5e4;border:1px solid #39313f;border-radius:6px;padding:3px 7px;font:11px var(--font-ui)}
+.chart-canvas-wrap{position:relative}
+#mainChart{position:relative;z-index:1}
+.drawing-dock{position:absolute;z-index:12;left:7px;top:8px;bottom:48px;width:38px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;overflow-y:auto;scrollbar-width:none;background:rgba(13,16,25,.94);border:1px solid rgba(95,85,112,.7);border-radius:9px;box-shadow:0 5px 20px rgba(0,0,0,.35);backdrop-filter:blur(8px)}
+.drawing-dock::-webkit-scrollbar{display:none}.drawing-dock-btn{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border:1px solid transparent;border-radius:6px;background:transparent;color:#b9b3c5;font:18px var(--font-ui);cursor:pointer}
+.drawing-dock-btn:hover,.drawing-dock-btn.active{background:rgba(121,86,212,.22);border-color:rgba(155,124,240,.55);color:#fff}
+.drawing-dock-sep{height:1px;width:22px;background:#393344;margin:3px 0}
+.drawing-settings-pop{display:none;position:absolute;left:44px;bottom:0;width:180px;padding:10px;background:#111522;border:1px solid #49415a;border-radius:8px;box-shadow:0 8px 25px rgba(0,0,0,.45);gap:9px}
+.drawing-settings-pop.open{display:flex;flex-direction:column}
+.drawing-settings-pop label{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#bcb5c8;font-size:11px}
+.drawing-settings-pop input[type=color]{width:38px;height:25px;padding:1px;background:#100d14;border:1px solid #39313f;border-radius:4px}
+.drawing-settings-pop select{max-width:100px;height:25px;background:#100d14;color:#ddd5e4;border:1px solid #39313f;border-radius:4px;font:11px var(--font-ui)}
+@media(max-width:700px){.drawing-dock{left:4px;top:5px;width:34px}.drawing-dock-btn{width:27px;height:27px;flex-basis:27px}.chart-type-select{max-width:96px}}
+
 </style>
 </head>
 <body>
@@ -1699,30 +1728,44 @@
                 <button class="tf-btn active" data-tf="4H">4H</button>
                 <button class="tf-btn" data-tf="1D">1D</button>
                 <div class="tb-divider"></div>
-                <button class="tool-btn active" data-tool="crosshair" title="Crosshair">
+                <button class="tool-btn active" data-tool="crosshair" title="Курсор / выбор объектов">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
                 </button>
-                <button class="tool-btn" data-tool="hline" title="Draw Horizontal Support/Resistance">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="2"/></svg>
-                  <span>H-Line</span>
-                </button>
-                <button class="tool-btn" data-tool="trend" title="Draw Trend Line (Click 2 points)">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><line x1="4" y1="19" x2="20" y2="5"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="5" r="2"/></svg>
-                  <span>Trend</span>
-                </button>
-                <button class="tool-btn" id="clearDrawingsBtn" title="Clear User Drawings">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
-                </button>
               </div>
-              <div class="toolbar-group">
+              <div class="toolbar-group chart-toolbar-right">
+                <select id="chartTypeSelect" class="chart-type-select" aria-label="Тип графика" title="Тип графика">
+                  <option value="candles">Свечи</option><option value="heikin">Heikin Ashi</option><option value="hollow">Hollow</option><option value="bars">OHLC Bars</option><option value="line">Линия</option><option value="area">Область</option><option value="renko">Renko</option><option value="range">Range Bars</option>
+                </select>
                 <button class="ai-signal-pill" id="chartAiPill" onclick="openRightTab('ai')">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                   <span id="chartAiPillText">AI Signal: Long Entry (Sim)</span>
                 </button>
               </div>
             </div>
-
             <div class="chart-canvas-wrap" id="chartWrap">
+              <aside class="drawing-dock" aria-label="Инструменты рисования">
+                <button type="button" class="drawing-dock-btn active" data-tool="crosshair" title="Курсор / выбрать и переместить">⌖</button>
+                <div class="drawing-dock-sep"></div>
+                <button type="button" class="drawing-dock-btn" data-tool="trend" title="Трендовая линия">／</button>
+                <button type="button" class="drawing-dock-btn" data-tool="ray" title="Луч">➤</button>
+                <button type="button" class="drawing-dock-btn" data-tool="hline" title="Горизонтальная линия">━</button>
+                <button type="button" class="drawing-dock-btn" data-tool="hray" title="Горизонтальный луч">⇢</button>
+                <button type="button" class="drawing-dock-btn" data-tool="vertical" title="Вертикальная линия">┃</button>
+                <button type="button" class="drawing-dock-btn" data-tool="rectangle" title="Прямоугольник">▱</button>
+                <button type="button" class="drawing-dock-btn" data-tool="ellipse" title="Эллипс">◯</button>
+                <button type="button" class="drawing-dock-btn" data-tool="arrow" title="Стрелка">↗</button>
+                <button type="button" class="drawing-dock-btn" data-tool="fib" title="Fibonacci Retracement">ƒ</button>
+                <div class="drawing-dock-sep"></div>
+                <button type="button" class="drawing-dock-btn" id="drawingSettingsToggle" title="Настройки рисунков">⚙</button>
+                <button type="button" class="drawing-dock-btn" id="undoDrawingBtn" title="Отменить последнее действие">↶</button>
+                <button type="button" class="drawing-dock-btn" id="deleteSelectedDrawingBtn" title="Удалить выбранный объект">⌫</button>
+                <button type="button" class="drawing-dock-btn" id="clearAllDrawingsBtn" title="Удалить все рисунки">♲</button>
+                <div class="drawing-settings-pop" id="drawingSettingsPop">
+                  <label>Цвет <input type="color" id="drawingColor" value="#9b7cf0"></label>
+                  <label>Толщина <select id="drawingWidth"><option value="1">1 px</option><option value="1.5" selected>1.5 px</option><option value="2">2 px</option><option value="3">3 px</option><option value="4">4 px</option></select></label>
+                  <label>Линия <select id="drawingStyle"><option value="solid">Сплошная</option><option value="dashed">Пунктир</option><option value="dotted">Точечная</option></select></label>
+                </div>
+              </aside>
               <canvas id="mainChart"></canvas>
               <div class="chart-nav-hotspot">
               <div class="chart-nav-controls" id="chartNavControls" aria-label="Управление графиком">
@@ -2336,8 +2379,15 @@ chartDragStartY: 0,
 chartDragStartOffset: 0,
 chartDragStartPriceShift: 0,
 suppressChartClick: false,
-    drawings: { hlines: [], trends: [] },
+    drawings: { hlines: [], trends: [], objects: [] },
     pendingTrendStart: null,
+    drawingCursor: null,
+    selectedDrawingId: null,
+    chartType: 'candles',
+    drawingColor: '#9b7cf0',
+    drawingWidth: 1.5,
+    drawingStyle: 'solid',
+    drawingUndo: [],
     hoverIdx: -1,
     hoverY: -1,
     countdownSec: 14 * 60 + 32,
@@ -2513,7 +2563,7 @@ suppressChartClick: false,
 
   function selectPair(pair) {
     state.activePair = pair;
-    state.drawings = { hlines: [], trends: [] };
+    state.drawings = { hlines: [], trends: [], objects: [] };
     state.pendingTrendStart = null;
     state.candles = [];
     state.chartOffset = 0;
@@ -3207,6 +3257,57 @@ suppressChartClick: false,
   const ctx = canvas.getContext('2d');
   let chartMeta = { padL: 12, padR: 72, padT: 18, padB: 26, minP: 0, maxP: 1, chartH: 1, chartW: 1 };
 
+  function makeDisplayCandles(raw, type) {
+    if (!raw.length || type === 'candles' || type === 'hollow' || type === 'bars') return raw;
+    if (type === 'heikin') {
+      let prevOpen = (raw[0].open + raw[0].close) / 2;
+      let prevClose = (raw[0].open + raw[0].high + raw[0].low + raw[0].close) / 4;
+      return raw.map((c, i) => {
+        const close = (c.open + c.high + c.low + c.close) / 4;
+        const open = i === 0 ? (c.open + c.close) / 2 : (prevOpen + prevClose) / 2;
+        const out = {...c, open, close, high: Math.max(c.high, open, close), low: Math.min(c.low, open, close)};
+        prevOpen = open; prevClose = close; return out;
+      });
+    }
+    if (type === 'line' || type === 'area') return raw.map(c => ({...c, open:c.close, high:c.close, low:c.close}));
+    const ranges = raw.map(c => c.high-c.low).filter(v => v>0).sort((a,b)=>a-b);
+    const base = ranges.length ? ranges[Math.floor(ranges.length*0.5)] : raw[raw.length-1].close*0.001;
+    const step = Math.max(base * (type === 'renko' ? 1.5 : 1), raw[raw.length-1].close*0.00001);
+    const out=[]; let anchor=raw[0].open; let lastTime=raw[0].time;
+    raw.forEach(c => {
+      if(type==='range') {
+        const mid=(c.high+c.low)/2; out.push({...c,open:mid-step/2,close:mid+step/2,high:mid+step/2,low:mid-step/2}); return;
+      }
+      let guard=0;
+      while(Math.abs(c.close-anchor)>=step && guard++<12) {
+        const dir=c.close>anchor?1:-1, next=anchor+dir*step;
+        out.push({time:c.time,closeTime:c.closeTime,open:anchor,close:next,high:Math.max(anchor,next),low:Math.min(anchor,next),vol:c.vol});
+        anchor=next; lastTime=c.time;
+      }
+    });
+    return out.length ? out : raw.map(c=>({...c,open:c.close,high:c.close,low:c.close}));
+  }
+
+  function drawingSnapshot() {
+    state.drawingUndo.push(JSON.stringify(state.drawings));
+    if(state.drawingUndo.length>30) state.drawingUndo.shift();
+  }
+  function drawingStorageKey(){return 'nexusChartDrawings:'+state.activePair.base+':'+state.timeframe;}
+  function saveChartDrawings(){
+    try { localStorage.setItem(drawingStorageKey(),JSON.stringify(state.drawings)); } catch(e) { console.warn('Drawing save failed',e); }
+  }
+  function loadChartDrawings(){
+    try {
+      const saved=JSON.parse(localStorage.getItem(drawingStorageKey())||'null');
+      state.drawings=saved&&Array.isArray(saved.objects)?saved:{hlines:[],trends:[],objects:[]};
+      // Migrate drawings from the earlier index-based format to timestamp anchors.
+      const raw=state.candles;
+      (state.drawings.trends||[]).forEach(t=>{if(t.i1!=null&&!t.t1&&raw[t.i1]){t.t1=raw[t.i1].time;t.t2=raw[t.i2]?.time||t.t1;}});
+      if(!Array.isArray(state.drawings.objects))state.drawings.objects=[];
+      (state.drawings.hlines||[]).forEach((price,i)=>{if(typeof price==='number'&&!state.drawings.objects.some(o=>o.kind==='hline'&&o.p1===price))state.drawings.objects.push({id:'migrated-'+i,kind:'hline',p1:price,color:'#9b7cf0',width:1.5,style:'dashed'});});
+      (state.drawings.trends||[]).forEach((t,i)=>{if(t.t1&&t.t2&&!state.drawings.objects.some(o=>o.id==='migrated-trend-'+i))state.drawings.objects.push({id:'migrated-trend-'+i,kind:'trend',t1:t.t1,p1:t.p1,t2:t.t2,p2:t.p2,color:'#9b7cf0',width:1.5,style:'solid'});});
+    } catch(e){state.drawings={hlines:[],trends:[],objects:[]};}
+  }
   function drawChart() {
     const wrap = document.getElementById('chartWrap');
     if (!wrap || wrap.clientWidth === 0) return;
@@ -3221,7 +3322,7 @@ suppressChartClick: false,
     ctx.fillStyle = '#030103';
     ctx.fillRect(0, 0, w, h);
 
-    const padL = 12, padR = 76, padT = 22, padB = 26;
+    const padL = 54, padR = 76, padT = 22, padB = 26;
     const chartW = w - padL - padR;
     const volH = Math.max(40, h * 0.16);
     const chartH = h - padT - padB - volH - 8;
@@ -3241,7 +3342,8 @@ const endIndex = Math.max(
 
 const startIndex = Math.max(0, endIndex - visibleCount);
 
-const candles = allCandles.slice(startIndex, endIndex);
+const rawVisibleCandles = allCandles.slice(startIndex, endIndex);
+const candles = makeDisplayCandles(rawVisibleCandles, state.chartType);
 
 if (!candles.length) return;
 
@@ -3267,7 +3369,7 @@ const midP = state.chartBaseMid;
 const baseRange = state.chartBaseRange;
 
 const scaledRange = baseRange *
-  Math.max(0.25, Math.min(8, state.chartPriceScale || 1));
+  Math.max(0.0001, Math.min(10000, state.chartPriceScale || 1));
 
 const priceShift = (state.chartPriceShift || 0) * scaledRange;
 
@@ -3279,7 +3381,8 @@ maxP = midP + scaledRange / 2 + priceShift;
       startIndex, visibleCount: candles.length,
       endIndex, stepX: chartW / candles.length,
       plotRight: padL + chartW,
-      plotBottom: padT + chartH
+      plotBottom: padT + chartH,
+      displayCandles: candles
     };
 
     const yForPrice = p => padT + ((maxP - p) / (maxP - minP)) * chartH;
@@ -3352,26 +3455,39 @@ const xForIdx = i => padL + (i + 0.5) * stepX;
     drawHLevel(state.activePair.resist, 'rgba(52, 211, 153, 0.65)', 'AI TP / RES');
     drawHLevel(state.activePair.support, 'rgba(244, 63, 94, 0.65)', 'AI SL / SUP');
 
-    // User horizontal lines
-    state.drawings.hlines.forEach(pr => drawHLevel(pr, '#9b7cf0', 'H-LINE'));
-
-    // User trend lines
-ctx.save();
-ctx.beginPath();
-ctx.rect(padL, padT, chartW, chartH);
-ctx.clip();
-ctx.strokeStyle = '#9b7cf0';
-ctx.lineWidth = 1.5;
-state.drawings.trends.forEach(tr => {
-  if (!Number.isFinite(tr.i1) || !Number.isFinite(tr.i2) || !Number.isFinite(tr.p1) || !Number.isFinite(tr.p2)) return;
-  const localI1 = tr.i1 - startIndex;
-  const localI2 = tr.i2 - startIndex;
-  ctx.beginPath();
-  ctx.moveTo(xForIdx(localI1), yForPrice(tr.p1));
-  ctx.lineTo(xForIdx(localI2), yForPrice(tr.p2));
-  ctx.stroke();
-});
-ctx.restore();
+    // User drawings are anchored to candle timestamps and prices, not screen pixels.
+    const dashFor = style => style==='dotted'?[2,3]:(style==='dashed'?[7,5]:[]);
+    const timeToX = time => {
+      let lo=0, hi=candles.length-1;
+      while(lo<hi){const m=(lo+hi)>>1;if(candles[m].time<time)lo=m+1;else hi=m;}
+      return padL+(lo+0.5)*stepX;
+    };
+    const objects = state.drawings.objects || [];
+    ctx.save(); ctx.beginPath(); ctx.rect(padL,padT,chartW,chartH); ctx.clip();
+    objects.forEach(o=>{
+      const color=o.color||'#9b7cf0'; ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=o.width||1.5; ctx.setLineDash(dashFor(o.style));
+      const x1=o.t1?timeToX(o.t1):null, x2=o.t2?timeToX(o.t2):null, y1=o.p1!=null?yForPrice(o.p1):null, y2=o.p2!=null?yForPrice(o.p2):null;
+      ctx.beginPath();
+      if(o.kind==='hline'){const y=yForPrice(o.p1);ctx.moveTo(padL,y);ctx.lineTo(padL+chartW,y);}
+      else if(o.kind==='vertical'){const x=timeToX(o.t1);ctx.moveTo(x,padT);ctx.lineTo(x,padT+chartH);}
+      else if(o.kind==='trend'||o.kind==='ray'||o.kind==='fib'||o.kind==='arrow'){if(x1==null||x2==null)return;ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);if(o.kind==='ray'){const dx=x2-x1,dy=y2-y1;const ex=dx===0?x2:x2+(padL+chartW-x2);const ey=dx===0?y2:y2+dy*((ex-x2)/dx);ctx.lineTo(ex,ey);}if(o.kind==='arrow'){const a=Math.atan2(y2-y1,x2-x1),len=10;ctx.moveTo(x2,y2);ctx.lineTo(x2-len*Math.cos(a-.45),y2-len*Math.sin(a-.45));ctx.moveTo(x2,y2);ctx.lineTo(x2-len*Math.cos(a+.45),y2-len*Math.sin(a+.45));} }
+      else if(o.kind==='rectangle'){if(x1==null||x2==null)return;ctx.rect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));}
+      else if(o.kind==='ellipse'){if(x1==null||x2==null)return;ctx.ellipse((x1+x2)/2,(y1+y2)/2,Math.max(1,Math.abs(x2-x1)/2),Math.max(1,Math.abs(y2-y1)/2),0,0,Math.PI*2);}
+      else if(o.kind==='hray'){const y=yForPrice(o.p1);ctx.moveTo(x1??padL,y);ctx.lineTo(padL+chartW,y);}
+      ctx.stroke();
+      if(o.kind==='fib'&&x1!=null&&x2!=null){[0,0.236,0.382,0.5,0.618,0.786,1].forEach(level=>{const price=o.p1+(o.p2-o.p1)*level;const y=yForPrice(price);ctx.beginPath();ctx.moveTo(Math.min(x1,x2),y);ctx.lineTo(Math.max(x1,x2),y);ctx.stroke();ctx.setLineDash([]);ctx.font='10px "JetBrains Mono"';ctx.fillText((level*100).toFixed(1)+'% '+fmtPrice(price,state.activePair.dec),Math.min(x1,x2)+4,y-3);ctx.setLineDash(dashFor(o.style));});}
+      if(o.id===state.selectedDrawingId){ctx.setLineDash([]);ctx.fillStyle='#fff';ctx.strokeStyle=color;const handles=[];if(o.kind==='hline'||o.kind==='hray')handles.push([padL+chartW*.5,yForPrice(o.p1)]);else if(o.kind==='vertical')handles.push([timeToX(o.t1),padT+chartH*.5]);else if(x1!=null&&y1!=null&&x2!=null&&y2!=null)handles.push([x1,y1],[x2,y2]);handles.forEach(([hx,hy])=>{ctx.beginPath();ctx.arc(hx,hy,5,0,Math.PI*2);ctx.fill();ctx.lineWidth=1.5;ctx.stroke();});}
+    });
+    // Live preview while placing the second anchor of a two-point drawing.
+    if(state.drawingCursor && state.tool!=='crosshair'){
+      const b=state.drawingCursor;
+      ctx.save();ctx.strokeStyle=state.drawingColor;ctx.lineWidth=state.drawingWidth;ctx.setLineDash([5,4]);ctx.globalAlpha=.8;
+      if(state.tool==='hline'){const y=yForPrice(b.price);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+chartW,y);ctx.stroke();}
+      else if(state.tool==='vertical'){const x=timeToX(b.time);ctx.beginPath();ctx.moveTo(x,padT);ctx.lineTo(x,padT+chartH);ctx.stroke();}
+      else if(state.pendingTrendStart){const a=state.pendingTrendStart,ax=timeToX(a.t1),ay=yForPrice(a.p1),bx=timeToX(b.time),by=yForPrice(b.price);ctx.beginPath();if(state.tool==='rectangle')ctx.rect(Math.min(ax,bx),Math.min(ay,by),Math.abs(bx-ax),Math.abs(by-ay));else if(state.tool==='ellipse')ctx.ellipse((ax+bx)/2,(ay+by)/2,Math.max(1,Math.abs(bx-ax)/2),Math.max(1,Math.abs(by-ay)/2),0,0,Math.PI*2);else{ctx.moveTo(ax,ay);ctx.lineTo(bx,by);if(state.tool==='arrow'){const a2=Math.atan2(by-ay,bx-ax);ctx.moveTo(bx,by);ctx.lineTo(bx-10*Math.cos(a2-.45),by-10*Math.sin(a2-.45));ctx.moveTo(bx,by);ctx.lineTo(bx-10*Math.cos(a2+.45),by-10*Math.sin(a2+.45));}}ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#fff';[[ax,ay],[bx,by]].forEach(([hx,hy])=>{ctx.beginPath();ctx.arc(hx,hy,4,0,Math.PI*2);ctx.fill();});}
+      ctx.restore();
+    }
+    ctx.restore();
 
     // Volume histogram
     const volBaseY = h - padB;
@@ -3389,28 +3505,22 @@ ctx.restore();
     ctx.fillStyle = 'rgba(121, 86, 212, 0.14)';
     ctx.fillRect(sigX - stepX * 0.6, padT, stepX * 1.2, chartH);
 
-    // Candlesticks
-    candles.forEach((c, i) => {
-      const x = xForIdx(i);
-      const isUp = c.close >= c.open;
-      const color = isUp ? '#34d399' : '#f43f5e';
-      const bw = Math.max(2.5, stepX * 0.64);
-      const yO = yForPrice(c.open);
-      const yC = yForPrice(c.close);
-      const yH = yForPrice(c.high);
-      const yL = yForPrice(c.low);
-
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(x, yH);
-      ctx.lineTo(x, yL);
-      ctx.stroke();
-
-      ctx.fillStyle = color;
-      const top = Math.min(yO, yC);
-      const bodyH = Math.max(1.5, Math.abs(yC - yO));
-      ctx.fillRect(x - bw / 2, top, bw, bodyH);
+    // Render selected chart style; raw exchange candles remain untouched in state.candles.
+    if(state.chartType==='line'||state.chartType==='area'){
+      ctx.save();ctx.beginPath();candles.forEach((c,i)=>{const x=xForIdx(i),y=yForPrice(c.close);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
+      if(state.chartType==='area'){const lastX=xForIdx(candles.length-1);ctx.lineTo(lastX,padT+chartH);ctx.lineTo(xForIdx(0),padT+chartH);ctx.closePath();ctx.fillStyle='rgba(155,124,240,.16)';ctx.fill();}
+      ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+    } else candles.forEach((c, i) => {
+      const x=xForIdx(i),isUp=c.close>=c.open,color=isUp?'#34d399':'#f43f5e';
+      const bw=Math.max(2.5,stepX*.64),yO=yForPrice(c.open),yC=yForPrice(c.close),yH=yForPrice(c.high),yL=yForPrice(c.low);
+      ctx.strokeStyle=color;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,yH);ctx.lineTo(x,yL);
+      if(state.chartType==='bars'){
+        ctx.moveTo(x,yO);ctx.lineTo(x-bw*.55,yO);ctx.moveTo(x,yC);ctx.lineTo(x+bw*.55,yC);ctx.stroke();
+      } else {
+        ctx.stroke();const top=Math.min(yO,yC),bodyH=Math.max(1.5,Math.abs(yC-yO));
+        if(state.chartType==='hollow'&&isUp){ctx.fillStyle='#030103';ctx.fillRect(x-bw/2,top,bw,bodyH);ctx.strokeStyle=color;ctx.strokeRect(x-bw/2,top,bw,bodyH);}
+        else {ctx.fillStyle=color;ctx.fillRect(x-bw/2,top,bw,bodyH);}
+      }
     });
 
     // Current Price Marker & Candle Countdown directly below it on right scale
@@ -3633,6 +3743,27 @@ state.chartBaseRange = null;
     const rect = canvas.getBoundingClientRect();
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   }
+  function anchorAtPoint(pt){
+    const idx=Math.max(0,Math.min(chartMeta.visibleCount-1,Math.floor((pt.x-chartMeta.padL)/chartMeta.stepX)));
+    const candle=chartMeta.displayCandles?.[idx];
+    if(!candle)return null;
+    return {time:candle.time,price:chartMeta.maxP-((pt.y-chartMeta.padT)/chartMeta.chartH)*(chartMeta.maxP-chartMeta.minP)};
+  }
+  function hitDrawing(pt){
+    const objs=state.drawings.objects||[], candles=chartMeta.displayCandles||[];
+    const xForTime=t=>{let best=0,dist=Infinity;candles.forEach((c,i)=>{const d=Math.abs(c.time-t);if(d<dist){dist=d;best=i;}});return chartMeta.padL+(best+.5)*chartMeta.stepX;};
+    const yForPrice=p=>chartMeta.padT+((chartMeta.maxP-p)/(chartMeta.maxP-chartMeta.minP))*chartMeta.chartH;
+    const segDist=(x,y,x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/l));return Math.hypot(x-(x1+t*dx),y-(y1+t*dy));};
+    let best=null,bestDist=11;
+    objs.forEach(o=>{
+      let d=Infinity,handle='move';
+      if(o.kind==='hline'||o.kind==='hray'){const y=yForPrice(o.p1);d=Math.abs(pt.y-y);if(o.id===state.selectedDrawingId&&Math.hypot(pt.x-(chartMeta.padL+chartMeta.plotRight)/2,pt.y-y)<12){d=0;handle='p1';}}
+      else if(o.kind==='vertical'){const x=xForTime(o.t1);d=Math.abs(pt.x-x);if(o.id===state.selectedDrawingId&&Math.hypot(pt.x-x,pt.y-(chartMeta.padT+chartMeta.plotBottom)/2)<12){d=0;handle='p1';}}
+      else if(o.t1&&o.t2){const x1=xForTime(o.t1),x2=xForTime(o.t2),y1=yForPrice(o.p1),y2=yForPrice(o.p2);d=segDist(pt.x,pt.y,x1,y1,x2,y2);if(o.kind==='rectangle'||o.kind==='ellipse')d=Math.min(d,Math.abs(pt.x-x1),Math.abs(pt.x-x2),Math.abs(pt.y-y1),Math.abs(pt.y-y2));if(o.id===state.selectedDrawingId){const d1=Math.hypot(pt.x-x1,pt.y-y1),d2=Math.hypot(pt.x-x2,pt.y-y2);if(Math.min(d1,d2)<12){d=Math.min(d1,d2);handle=d1<d2?'p1':'p2';}}}
+      if(d<bestDist){bestDist=d;best={object:o,handle};}
+    });
+    return best;
+  }
 
   canvas.addEventListener('pointerdown', e => {
     if (!state.candles.length || e.button !== 0) return;
@@ -3648,6 +3779,13 @@ state.chartBaseRange = null;
     }
     if (pt.x < chartMeta.padL || pt.x > chartMeta.plotRight || pt.y < chartMeta.padT || pt.y > chartMeta.plotBottom) return;
     if (state.tool === 'crosshair') {
+      const hit=hitDrawing(pt);
+      if(hit){
+        const obj=hit.object;state.selectedDrawingId=obj.id;
+        drawingSnapshot();
+        chartPointer={id:e.pointerId,mode:hit.handle==='move'?'move-drawing':'resize-drawing',handle:hit.handle,startX:pt.x,startY:pt.y,startAnchor:anchorAtPoint(pt),original:JSON.parse(JSON.stringify(obj)),moved:false};
+        chartMoved=false;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='move';drawChart();e.preventDefault();return;
+      }
       chartPointer = { id: e.pointerId, mode: 'pan', startX: pt.x, startY: pt.y, startOffset: state.chartOffset, startPriceShift: state.chartPriceShift || 0, axis: null };
       chartMoved = false;
       canvas.setPointerCapture(e.pointerId);
@@ -3660,7 +3798,19 @@ state.chartBaseRange = null;
     if (!chartMeta || !state.candles.length) return;
     const pt = chartPoint(e);
     if (chartPointer && chartPointer.id === e.pointerId) {
-      if (chartPointer.mode === 'pan') {
+      if(chartPointer.mode==='resize-drawing'){
+        const current=anchorAtPoint(pt),obj=state.drawings.objects.find(o=>o.id===chartPointer.original.id),orig=chartPointer.original;
+        if(current&&obj){if(obj.kind==='hline'||obj.kind==='hray')obj.p1=current.price;else if(obj.kind==='vertical')obj.t1=current.time;else if(chartPointer.handle==='p1'){obj.t1=current.time;obj.p1=current.price;}else{obj.t2=current.time;obj.p2=current.price;}chartPointer.moved=true;chartMoved=true;drawChart();}
+      } else if(chartPointer.mode==='move-drawing'){
+        const current=anchorAtPoint(pt), obj=state.drawings.objects.find(o=>o.id===chartPointer.original.id);
+        if(current&&obj&&chartPointer.startAnchor){
+          const dt=current.time-chartPointer.startAnchor.time,dp=current.price-chartPointer.startAnchor.price;
+          if(obj.kind==='hline')obj.p1=chartPointer.original.p1+dp;
+          else if(obj.kind==='vertical')obj.t1=chartPointer.original.t1+dt;
+          else{obj.t1=chartPointer.original.t1+dt;obj.t2=chartPointer.original.t2+dt;obj.p1=chartPointer.original.p1+dp;obj.p2=chartPointer.original.p2+dp;}
+          chartPointer.moved=true;chartMoved=true;drawChart();
+        }
+      } else if (chartPointer.mode === 'pan') {
         const dx = pt.x - chartPointer.startX;
         const dy = pt.y - chartPointer.startY;
         if (Math.max(Math.abs(dx), Math.abs(dy)) > 3) {
@@ -3689,12 +3839,23 @@ drawChart();
       } else if (chartPointer.mode === 'price') {
         const dy = pt.y - chartPointer.startY;
         if (Math.abs(dy) > 2) chartMoved = true;
-        state.chartPriceScale = Math.max(0.25, Math.min(8, chartPointer.startScale * Math.exp(dy * 0.009)));
+       state.chartPriceScale = Math.max(
+    0.0001,
+    Math.min(
+        10000,
+        chartPointer.startScale * Math.exp(dy * 0.009)
+    )
+);
         drawChart();
       }
       return;
     }
     const insidePlot = pt.x >= chartMeta.padL && pt.x <= chartMeta.plotRight && pt.y >= chartMeta.padT && pt.y <= chartMeta.plotBottom;
+    if(insidePlot && state.tool!=='crosshair'){
+      const idx=Math.max(0,Math.min(chartMeta.visibleCount-1,Math.floor((pt.x-chartMeta.padL)/chartMeta.stepX)));
+      const c=chartMeta.displayCandles?.[idx];
+      state.drawingCursor=c?{time:c.time,price:chartMeta.maxP-((pt.y-chartMeta.padT)/chartMeta.chartH)*(chartMeta.maxP-chartMeta.minP)}:null;
+    }
     if (!insidePlot) {
       state.hoverIdx = -1;
       state.hoverY = -1;
@@ -3712,7 +3873,9 @@ drawChart();
   function finishChartPointer(e) {
     if (!chartPointer || chartPointer.id !== e.pointerId) return;
     const wasDrag = chartMoved;
+    const finishedPointer=chartPointer;
     chartPointer = null;
+    if((finishedPointer?.mode==='move-drawing'||finishedPointer?.mode==='resize-drawing')&&finishedPointer.moved){saveChartDrawings();drawChart();}
     state.suppressChartClick = wasDrag;
     canvas.style.cursor = state.tool === 'crosshair' ? 'grab' : 'crosshair';
     if (wasDrag) setTimeout(() => { state.suppressChartClick = false; }, 0);
@@ -3733,7 +3896,13 @@ drawChart();
     const pt = chartPoint(e);
     if (pt.x >= chartMeta.plotRight) {
       // Wheel over the price scale changes vertical zoom.
-      state.chartPriceScale = Math.max(0.25, Math.min(8, state.chartPriceScale * Math.exp(e.deltaY * 0.0015)));
+      state.chartPriceScale = Math.max(
+    0.0001,
+    Math.min(
+        10000,
+        state.chartPriceScale * Math.exp(e.deltaY * 0.0015)
+    )
+);
       drawChart();
       return;
     }
@@ -3765,25 +3934,30 @@ drawChart();
   });
 
   canvas.addEventListener('click', e => {
-    if (state.suppressChartClick || state.tool === 'crosshair') return;
+    if (state.suppressChartClick) return;
+    if(state.tool==='crosshair'){
+      const pt=chartPoint(e), objs=state.drawings.objects||[];
+      const xForTime=t=>{const a=chartMeta.displayCandles||[];let best=0,dist=Infinity;a.forEach((c,i)=>{const d=Math.abs(c.time-t);if(d<dist){dist=d;best=i;}});return chartMeta.padL+(best+.5)*chartMeta.stepX;};
+      const yForP=p=>chartMeta.padT+((chartMeta.maxP-p)/(chartMeta.maxP-chartMeta.minP))*chartMeta.chartH;
+      const distToSegment=(px,py,x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/l));return Math.hypot(px-(x1+t*dx),py-(y1+t*dy));};
+      let best=null,bestDist=9;
+      objs.forEach(o=>{let d=Infinity;if(o.kind==='hline')d=Math.abs(pt.y-yForP(o.p1));else if(o.kind==='vertical')d=Math.abs(pt.x-xForTime(o.t1));else if(o.t1&&o.t2){d=distToSegment(pt.x,pt.y,xForTime(o.t1),yForP(o.p1),xForTime(o.t2),yForP(o.p2));if(o.kind==='rectangle'){const x1=xForTime(o.t1),x2=xForTime(o.t2),y1=yForP(o.p1),y2=yForP(o.p2);d=Math.min(Math.abs(pt.x-x1),Math.abs(pt.x-x2),Math.abs(pt.y-y1),Math.abs(pt.y-y2));}}if(d<bestDist){bestDist=d;best=o;}});
+      if(best){state.selectedDrawingId=best.id;document.getElementById('drawingColor').value=best.color||'#9b7cf0';document.getElementById('drawingWidth').value=String(best.width||1.5);document.getElementById('drawingStyle').value=best.style||'solid';state.drawingColor=best.color||'#9b7cf0';state.drawingWidth=best.width||1.5;state.drawingStyle=best.style||'solid';drawChart();}else{state.selectedDrawingId=null;drawChart();}return;
+    }
     const pt = chartPoint(e);
     if (pt.x < chartMeta.padL || pt.x > chartMeta.plotRight || pt.y < chartMeta.padT || pt.y > chartMeta.plotBottom) return;
-    const price = chartMeta.maxP - ((pt.y - chartMeta.padT) / chartMeta.chartH) * (chartMeta.maxP - chartMeta.minP);
-    const localIdx = Math.max(0, Math.min(chartMeta.visibleCount - 1, Math.floor((pt.x - chartMeta.padL) / chartMeta.stepX)));
-    const idx = chartMeta.startIndex + localIdx;
-    if (state.tool === 'hline') {
-      state.drawings.hlines.push(price);
-      showToast('Horizontal level added at ' + fmtPrice(price, state.activePair.dec));
-      drawChart();
-    } else if (state.tool === 'trend') {
-      if (!state.pendingTrendStart) {
-        state.pendingTrendStart = { i1: idx, p1: price };
-        showToast('Click second point to complete trend line.');
-      } else {
-        state.drawings.trends.push({ i1: state.pendingTrendStart.i1, p1: state.pendingTrendStart.p1, i2: idx, p2: price });
-        state.pendingTrendStart = null;
-        drawChart();
-      }
+    const price=chartMeta.maxP-((pt.y-chartMeta.padT)/chartMeta.chartH)*(chartMeta.maxP-chartMeta.minP);
+    const localIdx=Math.max(0,Math.min(chartMeta.visibleCount-1,Math.floor((pt.x-chartMeta.padL)/chartMeta.stepX)));
+    const displayCandle=chartMeta.displayCandles?.[localIdx];
+    const candle=displayCandle ? state.candles.find(c=>c.time>=displayCandle.time) : state.candles[chartMeta.startIndex+localIdx];
+    if(!candle)return;
+    const tool=state.tool;
+    if(tool==='hline'||tool==='hray'||tool==='vertical'){ 
+      drawingSnapshot();const obj={id:'d'+Date.now()+Math.random().toString(16).slice(2,6),kind:tool,p1:(tool==='hline'||tool==='hray')?price:null,t1:tool==='vertical'?candle.time:candle.time,color:state.drawingColor,width:state.drawingWidth,style:state.drawingStyle};
+      state.drawings.objects.push(obj);state.selectedDrawingId=obj.id;saveChartDrawings();state.tool='crosshair';state.pendingTrendStart=null;state.drawingCursor=null;document.querySelectorAll('.drawing-dock-btn[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool==='crosshair'));document.querySelectorAll('.tool-btn[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool==='crosshair'));drawChart();
+    } else if(['trend','ray','rectangle','ellipse','arrow','fib'].includes(tool)){ 
+      if(!state.pendingTrendStart){state.pendingTrendStart={t1:candle.time,p1:price};state.drawingCursor={time:candle.time,price};showToast('Перемести курсор и нажми вторую точку.');drawChart();}
+      else{drawingSnapshot();const obj={id:'d'+Date.now()+Math.random().toString(16).slice(2,6),kind:tool,t1:state.pendingTrendStart.t1,p1:state.pendingTrendStart.p1,t2:candle.time,p2:price,color:state.drawingColor,width:state.drawingWidth,style:state.drawingStyle};state.drawings.objects.push(obj);state.selectedDrawingId=obj.id;state.pendingTrendStart=null;state.drawingCursor=null;saveChartDrawings();state.tool='crosshair';document.querySelectorAll('.drawing-dock-btn[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool==='crosshair'));document.querySelectorAll('.tool-btn[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool==='crosshair'));drawChart();}
     }
   });
 
@@ -3797,6 +3971,8 @@ drawChart();
       state.chartVisibleCount = 80;
       state.chartPriceScale = 1;
       state.chartPriceShift = 0;
+      state.chartBaseMid = null; state.chartBaseRange = null;
+      state.drawings={hlines:[],trends:[],objects:[]};state.selectedDrawingId=null;
       chartHistoryKey = state.activePair.base + 'USDT:' + state.timeframe;
       chartHistoryExhausted = false;
       state.hoverIdx = -1;
@@ -3806,21 +3982,23 @@ drawChart();
     });
   });
 
-  document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tool-btn[data-tool]').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.tool = btn.dataset.tool;
-      state.pendingTrendStart = null;
-    });
+  function activateDrawingTool(tool){
+    state.tool=tool;state.pendingTrendStart=null;state.drawingCursor=null;
+    document.querySelectorAll('.drawing-dock-btn[data-tool],.tool-btn[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool));
+    canvas.style.cursor=tool==='crosshair'?'grab':'crosshair';drawChart();
+  }
+  document.querySelectorAll('.drawing-dock-btn[data-tool],.tool-btn[data-tool]').forEach(btn=>{
+    btn.addEventListener('click',()=>activateDrawingTool(btn.dataset.tool));
   });
+  document.getElementById('drawingSettingsToggle')?.addEventListener('click',()=>document.getElementById('drawingSettingsPop')?.classList.toggle('open'));
 
-  document.getElementById('clearDrawingsBtn').addEventListener('click', () => {
-    state.drawings = { hlines: [], trends: [] };
-    state.pendingTrendStart = null;
-    drawChart();
-    showToast('Chart drawings cleared.');
-  });
+  document.getElementById('drawingColor')?.addEventListener('input',e=>{state.drawingColor=e.target.value;if(state.selectedDrawingId){const o=state.drawings.objects.find(x=>x.id===state.selectedDrawingId);if(o){o.color=state.drawingColor;saveChartDrawings();drawChart();}}});
+  document.getElementById('drawingWidth')?.addEventListener('change',e=>{state.drawingWidth=Number(e.target.value);if(state.selectedDrawingId){const o=state.drawings.objects.find(x=>x.id===state.selectedDrawingId);if(o){o.width=state.drawingWidth;saveChartDrawings();drawChart();}}});
+  document.getElementById('drawingStyle')?.addEventListener('change',e=>{state.drawingStyle=e.target.value;if(state.selectedDrawingId){const o=state.drawings.objects.find(x=>x.id===state.selectedDrawingId);if(o){o.style=state.drawingStyle;saveChartDrawings();drawChart();}}});
+  document.getElementById('chartTypeSelect')?.addEventListener('change',e=>{state.chartType=e.target.value;drawChart();});
+  document.getElementById('undoDrawingBtn')?.addEventListener('click',()=>{const prev=state.drawingUndo.pop();if(prev){state.drawings=JSON.parse(prev);state.selectedDrawingId=null;saveChartDrawings();drawChart();}});
+  document.getElementById('deleteSelectedDrawingBtn')?.addEventListener('click',()=>{if(!state.selectedDrawingId)return showToast('Сначала выбери объект рисунка.');drawingSnapshot();state.drawings.objects=state.drawings.objects.filter(o=>o.id!==state.selectedDrawingId);state.selectedDrawingId=null;saveChartDrawings();drawChart();});
+  document.getElementById('clearAllDrawingsBtn')?.addEventListener('click',()=>{drawingSnapshot();state.drawings={hlines:[],trends:[],objects:[]};state.selectedDrawingId=null;state.pendingTrendStart=null;saveChartDrawings();drawChart();});
 
   // ================= STRATEGY PERFORMANCE CHART =================
   function drawStrategyChart() {
@@ -4148,6 +4326,7 @@ drawChart();
         time: Math.floor(Number(k[0])/1000), closeTime: Number(k[6]),
         open:Number(k[1]), high:Number(k[2]), low:Number(k[3]), close:Number(k[4]), vol:Number(k[5])
       }));
+      loadChartDrawings();
       pair.price = Number(ticker.lastPrice);
       pair.chg = Number(ticker.priceChangePercent);
       pair.high = Number(ticker.highPrice);
