@@ -3973,12 +3973,20 @@ if (indicatorsCompatible) {
 
     if (indicator.id === 'sma') {
       const values = calculateSMA(allCandles, indicator.period || 20);
-      drawIndicatorLine(values, '#f5c451', 1.8);
+      drawIndicatorLine(
+  values,
+  indicator.color || '#f5c451',
+  indicator.width || 1.8
+);
     }
 
     if (indicator.id === 'ema') {
      const values = calculateEMA(allCandles, indicator.period || 20);
-      drawIndicatorLine(values, '#38bdf8', 1.8);
+     drawIndicatorLine(
+  values,
+  indicator.color || '#38bdf8',
+  indicator.width || 1.8
+);
     }
 
     if (indicator.id === 'bb') {
@@ -3988,9 +3996,23 @@ if (indicatorsCompatible) {
   indicator.multiplier || 2
 );
 
-      drawIndicatorLine(bands.upper, '#a78bfa', 1.4);
-      drawIndicatorLine(bands.middle, '#a78bfa', 1.1);
-      drawIndicatorLine(bands.lower, '#a78bfa', 1.4);
+drawIndicatorLine(
+  bands.upper,
+  indicator.color || '#a78bfa',
+  indicator.width || 1.4
+);
+
+drawIndicatorLine(
+  bands.middle,
+  indicator.color || '#a78bfa',
+  indicator.width || 1.1
+);
+
+drawIndicatorLine(
+  bands.lower,
+  indicator.color || '#a78bfa',
+  indicator.width || 1.4
+);
     }
   });
 }
@@ -6180,12 +6202,45 @@ window.addEventListener('nexus:indicators-changed', () => {
       <span class="active-indicator-chip ${item.enabled === false ? 'disabled' : ''}"
             data-active-indicator="${item.id}">
         <span>${item.name}</span>
+        <input
+  type="color"
+  class="active-indicator-color"
+  data-action="color"
+  data-id="${item.id}"
+  value="${item.color || (
+    item.id === 'sma' ? '#f5c451' :
+    item.id === 'ema' ? '#38bdf8' : '#a78bfa'
+  )}"
+  title="Цвет индикатора"
+  style="width:22px;height:20px;padding:0;border:0;background:transparent;cursor:pointer;"
+/>
+
+<input
+  type="range"
+  min="1"
+  max="5"
+  step="0.5"
+  value="${item.width || 1.8}"
+  data-action="width"
+  data-id="${item.id}"
+  title="Толщина линии"
+  style="width:55px;cursor:pointer;"
+/>
         <button type="button" class="active-indicator-toggle"
                 data-action="toggle" data-id="${item.id}"
                 title="Показать / скрыть">
           ${item.enabled === false ? '◌' : '●'}
         </button>
         <button type="button" class="active-indicator-settings"
+        <input
+  type="color"
+  class="active-indicator-color"
+  data-action="color"
+  data-id="${item.id}"
+  value="${item.color || '#f5c451'}"
+  title="Цвет индикатора"
+  style="width:28px;height:24px;padding:0;border:0;background:transparent;cursor:pointer;"
+/>
         data-action="settings" data-id="${item.id}"
         title="Настройки индикатора">⚙</button>
         <button type="button" class="active-indicator-remove"
@@ -6208,7 +6263,17 @@ window.addEventListener('nexus:indicators-changed', () => {
       .find(indicator => indicator.id === id);
 
     if (!item) return;
+if (button.dataset.action === 'color') {
+  item.color = button.value;
+  window.dispatchEvent(new CustomEvent('nexus:indicators-changed'));
+  return;
+}
 
+if (button.dataset.action === 'width') {
+  item.width = Number(button.value);
+  window.dispatchEvent(new CustomEvent('nexus:indicators-changed'));
+  return;
+}
     if (button.dataset.action === 'toggle') {
       item.enabled = item.enabled === false;
     }
@@ -6250,7 +6315,43 @@ if (button.dataset.action === 'settings') {
       detail: { indicators: window.NEXUS_ACTIVE_INDICATORS }
     }));
   });
+  // Изменение цвета индикатора
+ document.addEventListener('input', event => {
+  const input = event.target;
 
+  if (!input.classList.contains('active-indicator-color')) return;
+
+  const indicators = window.NEXUS_ACTIVE_INDICATORS || [];
+
+  const item = indicators.find(
+    indicator => indicator.id === input.dataset.id
+  );
+
+  if (!item) return;
+
+  item.color = input.value;
+
+  if (typeof drawChart === 'function') {
+    drawChart();
+  }
+});
+
+    const indicators = window.NEXUS_ACTIVE_INDICATORS || [];
+
+    const item = indicators.find(
+      indicator => indicator.id === input.dataset.id
+    );
+
+    if (!item) return;
+
+    item.color = input.value;
+
+    window.dispatchEvent(
+      new CustomEvent('nexus:indicators-changed', {
+        detail: { indicators }
+      })
+    );
+  });
   window.addEventListener('nexus:indicators-changed', renderActiveIndicators);
 
   renderActiveIndicators();
