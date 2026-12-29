@@ -1612,6 +1612,348 @@
 .drawing-settings-pop select{max-width:100px;height:25px;background:#100d14;color:#ddd5e4;border:1px solid #39313f;border-radius:4px;font:11px var(--font-ui)}
 @media(max-width:700px){.drawing-dock{left:4px;top:5px;width:34px}.drawing-dock-btn{width:27px;height:27px;flex-basis:27px}.chart-type-select{max-width:96px}}
 
+
+/* ===== NEXUS INDICATORS MODAL ===== */
+
+.indicators-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid rgba(155,124,240,.32);
+  border-radius: 6px;
+  background: rgba(155,124,240,.09);
+  color: #c4b2ff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: .18s ease;
+}
+
+.indicators-btn:hover {
+  background: rgba(155,124,240,.18);
+  border-color: rgba(155,124,240,.65);
+  color: #fff;
+}
+
+.indicators-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.indicators-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3,5,12,.76);
+  backdrop-filter: blur(5px);
+}
+
+.indicators-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(620px, 100%);
+  max-height: min(720px, 90vh);
+  overflow: hidden;
+  background: #111521;
+  border: 1px solid #2a3042;
+  border-radius: 12px;
+  box-shadow: 0 24px 90px rgba(0,0,0,.55);
+}
+
+.indicators-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 19px 21px 15px;
+  border-bottom: 1px solid #252c3c;
+}
+
+.indicators-title {
+  color: #f1f3fa;
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: .2px;
+}
+
+.indicators-subtitle {
+  margin-top: 5px;
+  color: #818ba2;
+  font-size: 11px;
+}
+
+.indicators-close {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #30384b;
+  border-radius: 6px;
+  background: #191f2d;
+  color: #aab3c7;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.indicators-close:hover {
+  color: #fff;
+  background: #292f40;
+}
+
+.indicators-search-wrap {
+  padding: 15px 20px 11px;
+}
+
+.indicators-search {
+  box-sizing: border-box;
+  width: 100%;
+  height: 39px;
+  padding: 0 13px;
+  outline: none;
+  border: 1px solid #30384b;
+  border-radius: 7px;
+  background: #0c111c;
+  color: #eef1fa;
+  font-size: 12px;
+}
+
+.indicators-search:focus {
+  border-color: #9474ed;
+  box-shadow: 0 0 0 2px rgba(148,116,237,.12);
+}
+
+.indicators-search::placeholder {
+  color: #657087;
+}
+
+.indicators-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 0 20px 14px;
+  border-bottom: 1px solid #252c3c;
+}
+
+.indicator-category {
+  padding: 7px 11px;
+  border: 1px solid #30384b;
+  border-radius: 6px;
+  background: #171d2a;
+  color: #9ba5ba;
+  font-size: 10px;
+  cursor: pointer;
+  transition: .15s ease;
+}
+
+.indicator-category:hover {
+  border-color: #7960c5;
+  color: #e4dcff;
+}
+
+.indicator-category.active {
+  border-color: #896be0;
+  background: rgba(137,107,224,.17);
+  color: #cbbaff;
+}
+
+.indicators-list {
+  min-height: 180px;
+  overflow-y: auto;
+  padding: 9px 12px;
+}
+
+.indicators-empty {
+  padding: 45px 15px;
+  color: #78839a;
+  font-size: 12px;
+  text-align: center;
+}
+
+.indicators-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 20px;
+  border-top: 1px solid #252c3c;
+  color: #778198;
+  font-size: 10px;
+}
+
+@media (max-width: 600px) {
+  .indicators-modal {
+    padding: 10px;
+  }
+
+  .indicators-panel {
+    max-height: 92vh;
+  }
+
+  .indicators-categories {
+    gap: 5px;
+  }
+
+  .indicator-category {
+    padding: 7px 8px;
+  }
+}
+
+/* ===== END NEXUS INDICATORS MODAL ===== */
+
+.nexus-indicator-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  width: 100%;
+  padding: 12px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #e6eaf4;
+  text-align: left;
+  cursor: pointer;
+  transition: .15s ease;
+}
+
+.nexus-indicator-item:hover {
+  background: #1b2232;
+  border-color: #30394e;
+}
+
+.nexus-indicator-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nexus-indicator-name {
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.nexus-indicator-description {
+  color: #7e8aa2;
+  font-size: 10px;
+}
+
+.nexus-indicator-action {
+  flex-shrink: 0;
+  color: #a995ef;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.nexus-indicator-item.is-active {
+  background: rgba(137,107,224,.08);
+  border-color: rgba(137,107,224,.2);
+}
+
+.nexus-indicator-item.is-active .nexus-indicator-action {
+  color: #72d9a0;
+}
+
+/* ===== ACTIVE INDICATORS BAR ===== */
+
+.active-indicators-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 35px;
+  padding: 4px 10px;
+  background: rgba(13,18,29,.92);
+  border-bottom: 1px solid #252c3c;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.active-indicators-label {
+  flex-shrink: 0;
+  color: #65718a;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .7px;
+}
+
+.active-indicators-list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.active-indicators-empty {
+  color: #68748b;
+  font-size: 10px;
+}
+
+.active-indicator-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  padding: 5px 8px;
+  border: 1px solid #343b50;
+  border-radius: 5px;
+  background: #191f2d;
+  color: #c7cde0;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.active-indicator-chip.disabled {
+  opacity: .45;
+}
+
+.active-indicator-toggle,
+.active-indicator-remove {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8f9ab1;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.active-indicator-toggle:hover {
+  color: #9d85f0;
+}
+
+.active-indicator-remove:hover {
+  color: #ff7777;
+}
+
+.active-indicators-add {
+  flex-shrink: 0;
+  padding: 5px 8px;
+  border: 1px solid rgba(155,124,240,.3);
+  border-radius: 5px;
+  background: rgba(155,124,240,.08);
+  color: #bca9fa;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.active-indicators-add:hover {
+  background: rgba(155,124,240,.18);
+}
+
+@media (max-width: 600px) {
+  .active-indicators-bar {
+    gap: 6px;
+    padding-left: 7px;
+  }
+}
+
+/* ===== END ACTIVE INDICATORS BAR ===== */
+
 </style>
 </head>
 <body>
@@ -1736,13 +2078,81 @@
                 <select id="chartTypeSelect" class="chart-type-select" aria-label="Тип графика" title="Тип графика">
                   <option value="candles">Свечи</option><option value="heikin">Heikin Ashi</option><option value="hollow">Hollow</option><option value="bars">OHLC Bars</option><option value="line">Линия</option><option value="area">Область</option><option value="renko">Renko</option><option value="range">Range Bars</option>
                 </select>
+                <button type="button" class="indicators-btn" id="indicatorsBtn" title="Открыть каталог индикаторов">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 17l6-6 4 4 8-9"/>
+    <path d="M15 6h6v6"/>
+  </svg>
+  <span>Indicators</span>
+</button>
                 <button class="ai-signal-pill" id="chartAiPill" onclick="openRightTab('ai')">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                   <span id="chartAiPillText">AI Signal: Long Entry (Sim)</span>
                 </button>
               </div>
             </div>
-            <div class="chart-canvas-wrap" id="chartWrap">
+
+<!-- Indicators Modal -->
+<div class="indicators-modal" id="indicatorsModal" style="display:none;">
+  <div class="indicators-backdrop" id="indicatorsBackdrop"></div>
+
+  <div class="indicators-panel">
+    <div class="indicators-header">
+      <div>
+        <div class="indicators-title">Indicators</div>
+        <div class="indicators-subtitle">Технические индикаторы и инструменты анализа</div>
+      </div>
+      <button type="button" class="indicators-close" id="indicatorsClose">×</button>
+    </div>
+
+    <div class="indicators-search-wrap">
+      <input
+        type="text"
+        id="indicatorsSearch"
+        class="indicators-search"
+        placeholder="Поиск индикатора..."
+        autocomplete="off"
+      >
+    </div>
+
+    <div class="indicators-categories" id="indicatorsCategories">
+      <button type="button" class="indicator-category active" data-category="all">Все</button>
+      <button type="button" class="indicator-category" data-category="trend">Тренд</button>
+      <button type="button" class="indicator-category" data-category="momentum">Импульс</button>
+      <button type="button" class="indicator-category" data-category="volatility">Волатильность</button>
+      <button type="button" class="indicator-category" data-category="volume">Объём</button>
+      <button type="button" class="indicator-category" data-category="levels">Уровни</button>
+    </div>
+
+    <div class="indicators-list" id="indicatorsList">
+      <div class="indicators-empty">
+        Каталог индикаторов загружается...
+      </div>
+    </div>
+
+    <div class="indicators-footer">
+      <span>Встроенные индикаторы NEXUS AI</span>
+      <span id="indicatorsCount">0 индикаторов</span>
+    </div>
+  </div>
+</div>
+
+<!-- Active Indicators Bar -->
+<div class="active-indicators-bar" id="activeIndicatorsBar">
+  <span class="active-indicators-label">INDICATORS:</span>
+  <div class="active-indicators-list" id="activeIndicatorsList">
+    <span class="active-indicators-empty">Нет активных индикаторов</span>
+  </div>
+  <button type="button" class="active-indicators-add" id="activeIndicatorsAdd">
+    + Добавить
+  </button>
+</div>
+<!-- End Active Indicators Bar -->
+
+<!-- End Indicators Modal -->
+<div class="chart-canvas-wrap" id="chartWrap">
               <aside class="drawing-dock" aria-label="Инструменты рисования">
                 <button type="button" class="drawing-dock-btn active" data-tool="crosshair" title="Курсор / выбрать и переместить">⌖</button>
                 <div class="drawing-dock-sep"></div>
@@ -1755,6 +2165,9 @@
                 <button type="button" class="drawing-dock-btn" data-tool="ellipse" title="Эллипс">◯</button>
                 <button type="button" class="drawing-dock-btn" data-tool="arrow" title="Стрелка">↗</button>
                 <button type="button" class="drawing-dock-btn" data-tool="fib" title="Fibonacci Retracement">ƒ</button>
+                <button type="button" class="drawing-dock-btn" data-tool="brush" title="Кисть — свободное рисование">✎</button>
+                <button type="button" class="drawing-dock-btn" data-tool="text" title="Текстовая заметка">T</button>
+                <button type="button" class="drawing-dock-btn" data-tool="measure" title="Измерение движения цены">↔</button>
                 <div class="drawing-dock-sep"></div>
                 <button type="button" class="drawing-dock-btn" id="drawingSettingsToggle" title="Настройки рисунков">⚙</button>
                 <button type="button" class="drawing-dock-btn" id="undoDrawingBtn" title="Отменить последнее действие">↶</button>
@@ -3474,9 +3887,15 @@ const xForIdx = i => padL + (i + 0.5) * stepX;
       else if(o.kind==='rectangle'){if(x1==null||x2==null)return;ctx.rect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));}
       else if(o.kind==='ellipse'){if(x1==null||x2==null)return;ctx.ellipse((x1+x2)/2,(y1+y2)/2,Math.max(1,Math.abs(x2-x1)/2),Math.max(1,Math.abs(y2-y1)/2),0,0,Math.PI*2);}
       else if(o.kind==='hray'){const y=yForPrice(o.p1);ctx.moveTo(x1??padL,y);ctx.lineTo(padL+chartW,y);}
+      else if(o.kind==='brush' && Array.isArray(o.points) && o.points.length){
+        o.points.forEach((pt,i)=>{const px=timeToX(pt.t),py=yForPrice(pt.p);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});
+      }
+      else if(o.kind==='text'){ctx.setLineDash([]);ctx.font=`600 ${o.fontSize||13}px Inter, sans-serif`;ctx.textBaseline='top';ctx.fillText(o.text||'Текст',x1??padL,y1??padT);}
+      else if(o.kind==='measure'){if(x1==null||x2==null)return;ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.moveTo(x1,y1-5);ctx.lineTo(x1,y1+5);ctx.moveTo(x2,y2-5);ctx.lineTo(x2,y2+5);}
       ctx.stroke();
+      if(o.kind==='measure'&&x1!=null&&x2!=null){const pct=o.p1?((o.p2-o.p1)/o.p1*100):0;const label=`${pct>=0?'+':''}${pct.toFixed(2)}% · ${Math.abs(o.p2-o.p1).toFixed(state.activePair.dec||2)}`;ctx.setLineDash([]);ctx.font='11px "JetBrains Mono"';ctx.fillStyle=color;ctx.fillText(label,(x1+x2)/2+6,(y1+y2)/2-8);}
       if(o.kind==='fib'&&x1!=null&&x2!=null){[0,0.236,0.382,0.5,0.618,0.786,1].forEach(level=>{const price=o.p1+(o.p2-o.p1)*level;const y=yForPrice(price);ctx.beginPath();ctx.moveTo(Math.min(x1,x2),y);ctx.lineTo(Math.max(x1,x2),y);ctx.stroke();ctx.setLineDash([]);ctx.font='10px "JetBrains Mono"';ctx.fillText((level*100).toFixed(1)+'% '+fmtPrice(price,state.activePair.dec),Math.min(x1,x2)+4,y-3);ctx.setLineDash(dashFor(o.style));});}
-      if(o.id===state.selectedDrawingId){ctx.setLineDash([]);ctx.fillStyle='#fff';ctx.strokeStyle=color;const handles=[];if(o.kind==='hline'||o.kind==='hray')handles.push([padL+chartW*.5,yForPrice(o.p1)]);else if(o.kind==='vertical')handles.push([timeToX(o.t1),padT+chartH*.5]);else if(x1!=null&&y1!=null&&x2!=null&&y2!=null)handles.push([x1,y1],[x2,y2]);handles.forEach(([hx,hy])=>{ctx.beginPath();ctx.arc(hx,hy,5,0,Math.PI*2);ctx.fill();ctx.lineWidth=1.5;ctx.stroke();});}
+      if(o.id===state.selectedDrawingId){ctx.setLineDash([]);ctx.fillStyle='#fff';ctx.strokeStyle=color;const handles=[];if(o.kind==='hline'||o.kind==='hray')handles.push([padL+chartW*.5,yForPrice(o.p1)]);else if(o.kind==='vertical')handles.push([timeToX(o.t1),padT+chartH*.5]);else if(o.kind==='text'&&x1!=null&&y1!=null)handles.push([x1,y1]);else if(x1!=null&&y1!=null&&x2!=null&&y2!=null)handles.push([x1,y1],[x2,y2]);handles.forEach(([hx,hy])=>{ctx.beginPath();ctx.arc(hx,hy,5,0,Math.PI*2);ctx.fill();ctx.lineWidth=1.5;ctx.stroke();});}
     });
     // Live preview while placing the second anchor of a two-point drawing.
     if(state.drawingCursor && state.tool!=='crosshair'){
@@ -3759,6 +4178,8 @@ state.chartBaseRange = null;
       let d=Infinity,handle='move';
       if(o.kind==='hline'||o.kind==='hray'){const y=yForPrice(o.p1);d=Math.abs(pt.y-y);if(o.id===state.selectedDrawingId&&Math.hypot(pt.x-(chartMeta.padL+chartMeta.plotRight)/2,pt.y-y)<12){d=0;handle='p1';}}
       else if(o.kind==='vertical'){const x=xForTime(o.t1);d=Math.abs(pt.x-x);if(o.id===state.selectedDrawingId&&Math.hypot(pt.x-x,pt.y-(chartMeta.padT+chartMeta.plotBottom)/2)<12){d=0;handle='p1';}}
+      else if(o.kind==='text'){const x=xForTime(o.t1),y=yForPrice(o.p1);d=Math.hypot(pt.x-x,pt.y-y);if(o.id===state.selectedDrawingId&&d<14)handle='p1';}
+      else if(o.kind==='brush'&&Array.isArray(o.points)){for(let i=1;i<o.points.length;i++){const a=o.points[i-1],b=o.points[i];d=Math.min(d,segDist(pt.x,pt.y,xForTime(a.t),yForPrice(a.p),xForTime(b.t),yForPrice(b.p)));}}
       else if(o.t1&&o.t2){const x1=xForTime(o.t1),x2=xForTime(o.t2),y1=yForPrice(o.p1),y2=yForPrice(o.p2);d=segDist(pt.x,pt.y,x1,y1,x2,y2);if(o.kind==='rectangle'||o.kind==='ellipse')d=Math.min(d,Math.abs(pt.x-x1),Math.abs(pt.x-x2),Math.abs(pt.y-y1),Math.abs(pt.y-y2));if(o.id===state.selectedDrawingId){const d1=Math.hypot(pt.x-x1,pt.y-y1),d2=Math.hypot(pt.x-x2,pt.y-y2);if(Math.min(d1,d2)<12){d=Math.min(d1,d2);handle=d1<d2?'p1':'p2';}}}
       if(d<bestDist){bestDist=d;best={object:o,handle};}
     });
@@ -3778,6 +4199,14 @@ state.chartBaseRange = null;
       return;
     }
     if (pt.x < chartMeta.padL || pt.x > chartMeta.plotRight || pt.y < chartMeta.padT || pt.y > chartMeta.plotBottom) return;
+    if (state.tool === 'brush') {
+      const a=anchorAtPoint(pt); if(!a)return;
+      drawingSnapshot();
+      const obj={id:'d'+Date.now()+Math.random().toString(16).slice(2,6),kind:'brush',points:[{t:a.time,p:a.price}],color:state.drawingColor,width:state.drawingWidth,style:state.drawingStyle};
+      state.drawings.objects.push(obj);state.selectedDrawingId=obj.id;
+      chartPointer={id:e.pointerId,mode:'draw-brush',startX:pt.x,startY:pt.y,objectId:obj.id,moved:false};chartMoved=false;
+      canvas.setPointerCapture(e.pointerId);e.preventDefault();drawChart();return;
+    }
     if (state.tool === 'crosshair') {
       const hit=hitDrawing(pt);
       if(hit){
@@ -3798,15 +4227,20 @@ state.chartBaseRange = null;
     if (!chartMeta || !state.candles.length) return;
     const pt = chartPoint(e);
     if (chartPointer && chartPointer.id === e.pointerId) {
-      if(chartPointer.mode==='resize-drawing'){
+      if(chartPointer.mode==='draw-brush'){
+        const a=anchorAtPoint(pt),obj=state.drawings.objects.find(o=>o.id===chartPointer.objectId);
+        if(a&&obj){const last=obj.points[obj.points.length-1];if(!last||Math.abs(a.time-last.t)>0||Math.abs(a.price-last.p)>0){obj.points.push({t:a.time,p:a.price});chartPointer.moved=true;chartMoved=true;drawChart();}}
+      } else if(chartPointer.mode==='resize-drawing'){
         const current=anchorAtPoint(pt),obj=state.drawings.objects.find(o=>o.id===chartPointer.original.id),orig=chartPointer.original;
         if(current&&obj){if(obj.kind==='hline'||obj.kind==='hray')obj.p1=current.price;else if(obj.kind==='vertical')obj.t1=current.time;else if(chartPointer.handle==='p1'){obj.t1=current.time;obj.p1=current.price;}else{obj.t2=current.time;obj.p2=current.price;}chartPointer.moved=true;chartMoved=true;drawChart();}
       } else if(chartPointer.mode==='move-drawing'){
         const current=anchorAtPoint(pt), obj=state.drawings.objects.find(o=>o.id===chartPointer.original.id);
         if(current&&obj&&chartPointer.startAnchor){
           const dt=current.time-chartPointer.startAnchor.time,dp=current.price-chartPointer.startAnchor.price;
-          if(obj.kind==='hline')obj.p1=chartPointer.original.p1+dp;
+          if(obj.kind==='hline'||obj.kind==='hray')obj.p1=chartPointer.original.p1+dp;
           else if(obj.kind==='vertical')obj.t1=chartPointer.original.t1+dt;
+          else if(obj.kind==='text'){obj.t1=chartPointer.original.t1+dt;obj.p1=chartPointer.original.p1+dp;}
+          else if(obj.kind==='brush'){obj.points=chartPointer.original.points.map(q=>({t:q.t+dt,p:q.p+dp}));}
           else{obj.t1=chartPointer.original.t1+dt;obj.t2=chartPointer.original.t2+dt;obj.p1=chartPointer.original.p1+dp;obj.p2=chartPointer.original.p2+dp;}
           chartPointer.moved=true;chartMoved=true;drawChart();
         }
@@ -3876,6 +4310,11 @@ drawChart();
     const finishedPointer=chartPointer;
     chartPointer = null;
     if((finishedPointer?.mode==='move-drawing'||finishedPointer?.mode==='resize-drawing')&&finishedPointer.moved){saveChartDrawings();drawChart();}
+    if(finishedPointer?.mode==='draw-brush'){
+      saveChartDrawings();state.tool='crosshair';state.drawingCursor=null;
+      document.querySelectorAll('.drawing-dock-btn[data-tool],.tool-btn[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool==='crosshair'));
+      drawChart();
+    }
     state.suppressChartClick = wasDrag;
     canvas.style.cursor = state.tool === 'crosshair' ? 'grab' : 'crosshair';
     if (wasDrag) setTimeout(() => { state.suppressChartClick = false; }, 0);
@@ -3952,10 +4391,15 @@ drawChart();
     const candle=displayCandle ? state.candles.find(c=>c.time>=displayCandle.time) : state.candles[chartMeta.startIndex+localIdx];
     if(!candle)return;
     const tool=state.tool;
+    if(tool==='text'){
+      const note=window.prompt('Текстовая заметка на графике:','Важный уровень');
+      if(note&&note.trim()){drawingSnapshot();const obj={id:'d'+Date.now()+Math.random().toString(16).slice(2,6),kind:'text',t1:candle.time,p1:price,text:note.trim(),fontSize:13,color:state.drawingColor,width:state.drawingWidth,style:'solid'};state.drawings.objects.push(obj);state.selectedDrawingId=obj.id;saveChartDrawings();}
+      state.tool='crosshair';state.pendingTrendStart=null;state.drawingCursor=null;document.querySelectorAll('.drawing-dock-btn[data-tool],.tool-btn[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool==='crosshair'));drawChart();return;
+    }
     if(tool==='hline'||tool==='hray'||tool==='vertical'){ 
       drawingSnapshot();const obj={id:'d'+Date.now()+Math.random().toString(16).slice(2,6),kind:tool,p1:(tool==='hline'||tool==='hray')?price:null,t1:tool==='vertical'?candle.time:candle.time,color:state.drawingColor,width:state.drawingWidth,style:state.drawingStyle};
       state.drawings.objects.push(obj);state.selectedDrawingId=obj.id;saveChartDrawings();state.tool='crosshair';state.pendingTrendStart=null;state.drawingCursor=null;document.querySelectorAll('.drawing-dock-btn[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool==='crosshair'));document.querySelectorAll('.tool-btn[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool==='crosshair'));drawChart();
-    } else if(['trend','ray','rectangle','ellipse','arrow','fib'].includes(tool)){ 
+    } else if(['trend','ray','rectangle','ellipse','arrow','fib','measure'].includes(tool)){ 
       if(!state.pendingTrendStart){state.pendingTrendStart={t1:candle.time,p1:price};state.drawingCursor={time:candle.time,price};showToast('Перемести курсор и нажми вторую точку.');drawChart();}
       else{drawingSnapshot();const obj={id:'d'+Date.now()+Math.random().toString(16).slice(2,6),kind:tool,t1:state.pendingTrendStart.t1,p1:state.pendingTrendStart.p1,t2:candle.time,p2:price,color:state.drawingColor,width:state.drawingWidth,style:state.drawingStyle};state.drawings.objects.push(obj);state.selectedDrawingId=obj.id;state.pendingTrendStart=null;state.drawingCursor=null;saveChartDrawings();state.tool='crosshair';document.querySelectorAll('.drawing-dock-btn[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool==='crosshair'));document.querySelectorAll('.tool-btn[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool==='crosshair'));drawChart();}
     }
@@ -5388,5 +5832,253 @@ importInput?.addEventListener('change', async (event) => {
   renderJournal();
 })();
 </script>
+
+<script>
+/* ===== NEXUS INDICATORS CATALOG ===== */
+
+(function () {
+  const modal = document.getElementById('indicatorsModal');
+  const openBtn = document.getElementById('indicatorsBtn');
+  const closeBtn = document.getElementById('indicatorsClose');
+  const backdrop = document.getElementById('indicatorsBackdrop');
+  const search = document.getElementById('indicatorsSearch');
+  const list = document.getElementById('indicatorsList');
+  const categories = document.getElementById('indicatorsCategories');
+  const count = document.getElementById('indicatorsCount');
+
+  if (!modal || !openBtn || !list || !search || !categories) {
+    console.error('NEXUS Indicators: элементы каталога не найдены.');
+    return;
+  }
+
+  const indicatorCatalog = [
+    { id: 'sma', name: 'Moving Average (SMA)', category: 'trend', description: 'Простая скользящая средняя' },
+    { id: 'ema', name: 'Exponential Moving Average (EMA)', category: 'trend', description: 'Экспоненциальная скользящая средняя' },
+    { id: 'supertrend', name: 'Supertrend', category: 'trend', description: 'Определение направления тренда' },
+    { id: 'adx', name: 'Average Directional Index (ADX)', category: 'trend', description: 'Сила текущего тренда' },
+    { id: 'ichimoku', name: 'Ichimoku Cloud', category: 'trend', description: 'Комплексный анализ тренда' },
+
+    { id: 'rsi', name: 'Relative Strength Index (RSI)', category: 'momentum', description: 'Индекс относительной силы' },
+    { id: 'macd', name: 'MACD', category: 'momentum', description: 'Схождение и расхождение средних' },
+    { id: 'stochrsi', name: 'Stochastic RSI', category: 'momentum', description: 'Стохастический RSI' },
+    { id: 'cci', name: 'Commodity Channel Index (CCI)', category: 'momentum', description: 'Индекс товарного канала' },
+
+    { id: 'bb', name: 'Bollinger Bands', category: 'volatility', description: 'Полосы волатильности' },
+    { id: 'atr', name: 'Average True Range (ATR)', category: 'volatility', description: 'Средний истинный диапазон' },
+    { id: 'keltner', name: 'Keltner Channels', category: 'volatility', description: 'Каналы Кельтнера' },
+
+    { id: 'volume', name: 'Volume', category: 'volume', description: 'Объём торгов' },
+    { id: 'obv', name: 'On Balance Volume (OBV)', category: 'volume', description: 'Балансовый объём' },
+    { id: 'mfi', name: 'Money Flow Index (MFI)', category: 'volume', description: 'Индекс денежного потока' },
+    { id: 'volumeprofile', name: 'Volume Profile', category: 'volume', description: 'Распределение объёма по ценам' },
+
+    { id: 'vwap', name: 'VWAP', category: 'levels', description: 'Средневзвешенная по объёму цена' },
+    { id: 'avwap', name: 'Anchored VWAP', category: 'levels', description: 'VWAP от выбранной точки' },
+    { id: 'donchian', name: 'Donchian Channels', category: 'levels', description: 'Каналы Дончиана' },
+    { id: 'sar', name: 'Parabolic SAR', category: 'levels', description: 'Трендовые точки разворота' }
+  ];
+
+  window.NEXUS_ACTIVE_INDICATORS =
+    window.NEXUS_ACTIVE_INDICATORS || [];
+
+  let activeCategory = 'all';
+
+  function openModal() {
+    modal.style.display = 'flex';
+    search.focus();
+    renderCatalog();
+  }
+
+  function closeModal() {
+    modal.style.display = 'none';
+  }
+
+  function renderCatalog() {
+    const query = search.value.trim().toLowerCase();
+
+    const filtered = indicatorCatalog.filter(item => {
+      const matchesCategory =
+        activeCategory === 'all' ||
+        item.category === activeCategory;
+
+      const matchesSearch =
+        item.name.toLowerCase().includes(query) ||
+        item.description.toLowerCase().includes(query) ||
+        item.id.toLowerCase().includes(query);
+
+      return matchesCategory && matchesSearch;
+    });
+
+    count.textContent = filtered.length + ' индикаторов';
+
+    if (!filtered.length) {
+      list.innerHTML =
+        '<div class="indicators-empty">Индикаторы не найдены</div>';
+      return;
+    }
+
+    list.innerHTML = filtered.map(item => {
+      const isActive = window.NEXUS_ACTIVE_INDICATORS
+        .some(active => active.id === item.id);
+
+      return `
+        <button type="button"
+          class="nexus-indicator-item ${isActive ? 'is-active' : ''}"
+          data-indicator-id="${item.id}">
+          <span class="nexus-indicator-info">
+            <span class="nexus-indicator-name">${item.name}</span>
+            <span class="nexus-indicator-description">${item.description}</span>
+          </span>
+          <span class="nexus-indicator-action">
+            ${isActive ? '✓ Добавлен' : '+ Добавить'}
+          </span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  openBtn.addEventListener('click', openModal);
+
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (backdrop) backdrop.addEventListener('click', closeModal);
+
+  search.addEventListener('input', renderCatalog);
+
+  categories.addEventListener('click', event => {
+    const button = event.target.closest('[data-category]');
+    if (!button) return;
+
+    activeCategory = button.dataset.category;
+
+    categories.querySelectorAll('[data-category]')
+      .forEach(item => item.classList.remove('active'));
+
+    button.classList.add('active');
+    renderCatalog();
+  });
+
+  list.addEventListener('click', event => {
+    const button = event.target.closest('[data-indicator-id]');
+    if (!button) return;
+
+    const id = button.dataset.indicatorId;
+    const existingIndex = window.NEXUS_ACTIVE_INDICATORS
+      .findIndex(item => item.id === id);
+
+    if (existingIndex >= 0) {
+      window.NEXUS_ACTIVE_INDICATORS.splice(existingIndex, 1);
+    } else {
+      const indicator = indicatorCatalog.find(item => item.id === id);
+      if (indicator) {
+        window.NEXUS_ACTIVE_INDICATORS.push({
+          id: indicator.id,
+          name: indicator.name,
+          category: indicator.category,
+          enabled: true
+        });
+      }
+    }
+
+    renderCatalog();
+
+    window.dispatchEvent(new CustomEvent('nexus:indicators-changed', {
+      detail: {
+        indicators: window.NEXUS_ACTIVE_INDICATORS
+      }
+    }));
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && modal.style.display !== 'none') {
+      closeModal();
+    }
+  });
+
+  renderCatalog();
+
+  console.log('NEXUS Indicators Catalog initialized:', indicatorCatalog.length);
+
+})();
+
+/* ===== END NEXUS INDICATORS CATALOG ===== */
+</script>
+
+<script>
+/* ===== NEXUS ACTIVE INDICATORS UI ===== */
+
+(function () {
+  const list = document.getElementById('activeIndicatorsList');
+  const addBtn = document.getElementById('activeIndicatorsAdd');
+
+  if (!list || !addBtn) {
+    console.error('NEXUS: Active Indicators UI not found.');
+    return;
+  }
+
+  function renderActiveIndicators() {
+    const active = window.NEXUS_ACTIVE_INDICATORS || [];
+
+    if (!active.length) {
+      list.innerHTML =
+        '<span class="active-indicators-empty">Нет активных индикаторов</span>';
+      return;
+    }
+
+    list.innerHTML = active.map(item => `
+      <span class="active-indicator-chip ${item.enabled === false ? 'disabled' : ''}"
+            data-active-indicator="${item.id}">
+        <span>${item.name}</span>
+        <button type="button" class="active-indicator-toggle"
+                data-action="toggle" data-id="${item.id}"
+                title="Показать / скрыть">
+          ${item.enabled === false ? '◌' : '●'}
+        </button>
+        <button type="button" class="active-indicator-remove"
+                data-action="remove" data-id="${item.id}"
+                title="Удалить">×</button>
+      </span>
+    `).join('');
+  }
+
+  addBtn.addEventListener('click', () => {
+    document.getElementById('indicatorsBtn')?.click();
+  });
+
+  list.addEventListener('click', event => {
+    const button = event.target.closest('[data-action]');
+    if (!button) return;
+
+    const id = button.dataset.id;
+    const item = (window.NEXUS_ACTIVE_INDICATORS || [])
+      .find(indicator => indicator.id === id);
+
+    if (!item) return;
+
+    if (button.dataset.action === 'toggle') {
+      item.enabled = item.enabled === false;
+    }
+
+    if (button.dataset.action === 'remove') {
+      window.NEXUS_ACTIVE_INDICATORS =
+        window.NEXUS_ACTIVE_INDICATORS.filter(indicator => indicator.id !== id);
+    }
+
+    renderActiveIndicators();
+
+    window.dispatchEvent(new CustomEvent('nexus:indicators-changed', {
+      detail: { indicators: window.NEXUS_ACTIVE_INDICATORS }
+    }));
+  });
+
+  window.addEventListener('nexus:indicators-changed', renderActiveIndicators);
+
+  renderActiveIndicators();
+
+  console.log('NEXUS Active Indicators UI initialized.');
+})();
+
+/* ===== END NEXUS ACTIVE INDICATORS UI ===== */
+</script>
+
 </body>
 </html>
