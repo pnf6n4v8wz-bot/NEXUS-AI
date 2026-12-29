@@ -3721,6 +3721,78 @@ suppressChartClick: false,
       (state.drawings.trends||[]).forEach((t,i)=>{if(t.t1&&t.t2&&!state.drawings.objects.some(o=>o.id==='migrated-trend-'+i))state.drawings.objects.push({id:'migrated-trend-'+i,kind:'trend',t1:t.t1,p1:t.p1,t2:t.t2,p2:t.p2,color:'#9b7cf0',width:1.5,style:'solid'});});
     } catch(e){state.drawings={hlines:[],trends:[],objects:[]};}
   }
+  // ================= INDICATOR CALCULATIONS =================
+
+function calculateSMA(candles, period = 20) {
+  const result = new Array(candles.length).fill(null);
+  let sum = 0;
+
+  for (let i = 0; i < candles.length; i++) {
+    sum += Number(candles[i].close);
+
+    if (i >= period) {
+      sum -= Number(candles[i - period].close);
+    }
+
+    if (i >= period - 1) {
+      result[i] = sum / period;
+    }
+  }
+
+  return result;
+}
+
+function calculateEMA(candles, period = 20) {
+  const result = new Array(candles.length).fill(null);
+
+  if (candles.length < period) return result;
+
+  const multiplier = 2 / (period + 1);
+
+  let sum = 0;
+
+  for (let i = 0; i < period; i++) {
+    sum += Number(candles[i].close);
+  }
+
+  let ema = sum / period;
+  result[period - 1] = ema;
+
+  for (let i = period; i < candles.length; i++) {
+    const close = Number(candles[i].close);
+
+    ema = (close - ema) * multiplier + ema;
+    result[i] = ema;
+  }
+
+  return result;
+}
+
+function calculateBollinger(candles, period = 20, multiplier = 2) {
+  const middle = calculateSMA(candles, period);
+
+  const upper = new Array(candles.length).fill(null);
+  const lower = new Array(candles.length).fill(null);
+
+  for (let i = period - 1; i < candles.length; i++) {
+    const average = middle[i];
+    let variance = 0;
+
+    for (let j = i - period + 1; j <= i; j++) {
+      const difference = Number(candles[j].close) - average;
+      variance += difference * difference;
+    }
+
+    const deviation = Math.sqrt(variance / period);
+
+    upper[i] = average + multiplier * deviation;
+    lower[i] = average - multiplier * deviation;
+  }
+
+  return { middle, upper, lower };
+}
+
+// ==========================================================
   function drawChart() {
     const wrap = document.getElementById('chartWrap');
     if (!wrap || wrap.clientWidth === 0) return;
@@ -3845,7 +3917,85 @@ const xForIdx = i => padL + (i + 0.5) * stepX;
         labelled.add(lbl);
       }
     }
+// ================= DRAW ACTIVE INDICATORS =================
 
+const activeIndicators = window.NEXUS_ACTIVE_INDICATORS || [];
+
+// Для Renko и Range пока не рисуем линии:
+// их искусственные свечи не соответствуют исходным временным индексам.
+const indicatorsCompatible =
+  !['renko', 'range'].includes(state.chartType) &&
+  candles.length === rawVisibleCandles.length;
+
+if (indicatorsCompatible) {
+
+  const drawIndicatorLine = (values, color, width = 1.7) => {
+    ctx.save();
+
+    ctx.beginPath();
+    ctx.rect(padL, padT, chartW, chartH);
+    ctx.clip();
+
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    let started = false;
+
+    for (let i = 0; i < candles.length; i++) {
+      const globalIndex = startIndex + i;
+      const value = values[globalIndex];
+
+      if (value == null || !Number.isFinite(value)) {
+        started = false;
+        continue;
+      }
+
+      const x = xForIdx(i);
+      const y = yForPrice(value);
+
+      if (!started) {
+        ctx.moveTo(x, y);
+        started = true;
+      } else {
+        ctx.lineTo(x, y);
+      }
+    }
+
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  activeIndicators.forEach(indicator => {
+    if (!indicator || indicator.enabled === false) return;
+
+    if (indicator.id === 'sma') {
+      const values = calculateSMA(allCandles, indicator.period || 20);
+      drawIndicatorLine(values, '#f5c451', 1.8);
+    }
+
+    if (indicator.id === 'ema') {
+     const values = calculateEMA(allCandles, indicator.period || 20);
+      drawIndicatorLine(values, '#38bdf8', 1.8);
+    }
+
+    if (indicator.id === 'bb') {
+     const bands = calculateBollinger(
+  allCandles,
+  indicator.period || 20,
+  indicator.multiplier || 2
+);
+
+      drawIndicatorLine(bands.upper, '#a78bfa', 1.4);
+      drawIndicatorLine(bands.middle, '#a78bfa', 1.1);
+      drawIndicatorLine(bands.lower, '#a78bfa', 1.4);
+    }
+  });
+}
+
+// ==========================================================
     // Support & Resistance levels (AI)
     const drawHLevel = (price, color, label) => {
       const y = yForPrice(price);
@@ -5825,7 +5975,9 @@ importInput?.addEventListener('change', async (event) => {
     });
     if (savedDraft) strategySetStatus('Загружен ранее сохранённый черновик из этого браузера.');
   } catch (_) {}
-
+window.addEventListener('nexus:indicators-changed', () => {
+  drawChart();
+});
   // ================= INIT =================
   selectPair(PAIRS[0]);
   renderBottomPanel();
@@ -6033,6 +6185,9 @@ importInput?.addEventListener('change', async (event) => {
                 title="Показать / скрыть">
           ${item.enabled === false ? '◌' : '●'}
         </button>
+        <button type="button" class="active-indicator-settings"
+        data-action="settings" data-id="${item.id}"
+        title="Настройки индикатора">⚙</button>
         <button type="button" class="active-indicator-remove"
                 data-action="remove" data-id="${item.id}"
                 title="Удалить">×</button>
@@ -6057,7 +6212,33 @@ importInput?.addEventListener('change', async (event) => {
     if (button.dataset.action === 'toggle') {
       item.enabled = item.enabled === false;
     }
+if (button.dataset.action === 'settings') {
+  const period = Number(prompt(
+    'Период индикатора:',
+    item.period || 20
+  ));
 
+  if (!Number.isInteger(period) || period < 2 || period > 500) {
+    alert('Период должен быть целым числом от 2 до 500.');
+    return;
+  }
+
+  item.period = period;
+
+  if (item.id === 'bb') {
+    const multiplier = Number(prompt(
+      'Множитель отклонения Bollinger Bands:',
+      item.multiplier || 2
+    ));
+
+    if (!Number.isFinite(multiplier) || multiplier <= 0 || multiplier > 10) {
+      alert('Множитель должен быть больше 0 и не больше 10.');
+      return;
+    }
+
+    item.multiplier = multiplier;
+  }
+}
     if (button.dataset.action === 'remove') {
       window.NEXUS_ACTIVE_INDICATORS =
         window.NEXUS_ACTIVE_INDICATORS.filter(indicator => indicator.id !== id);
