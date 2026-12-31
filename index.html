@@ -3868,7 +3868,92 @@ function calculateBollinger(candles, period = 20, multiplier = 2) {
 
   return { middle, upper, lower };
 }
+function calculateSupertrend(candles, period = 10, multiplier = 3) {
+  const length = candles.length;
 
+  const result = {
+    values: new Array(length).fill(null),
+    direction: new Array(length).fill(0)
+  };
+
+  if (length <= period) return result;
+
+  const tr = new Array(length).fill(null);
+  const atr = new Array(length).fill(null);
+
+  // True Range
+  for (let i = 1; i < length; i++) {
+    const high = Number(candles[i].high);
+    const low = Number(candles[i].low);
+    const prevClose = Number(candles[i - 1].close);
+
+    tr[i] = Math.max(
+      high - low,
+      Math.abs(high - prevClose),
+      Math.abs(low - prevClose)
+    );
+  }
+
+  // Wilder ATR
+  let atrSum = 0;
+
+  for (let i = 1; i <= period; i++) {
+    atrSum += tr[i];
+  }
+
+  atr[period] = atrSum / period;
+
+  for (let i = period + 1; i < length; i++) {
+    atr[i] = (
+      atr[i - 1] * (period - 1) + tr[i]
+    ) / period;
+  }
+
+  let finalUpper = null;
+  let finalLower = null;
+  let direction = 1;
+
+  for (let i = period; i < length; i++) {
+    const high = Number(candles[i].high);
+    const low = Number(candles[i].low);
+    const close = Number(candles[i].close);
+
+    const middle = (high + low) / 2;
+    const basicUpper = middle + multiplier * atr[i];
+    const basicLower = middle - multiplier * atr[i];
+
+    if (i === period) {
+      finalUpper = basicUpper;
+      finalLower = basicLower;
+      direction = close >= middle ? 1 : -1;
+    } else {
+      const previousClose = Number(candles[i - 1].close);
+
+      finalUpper =
+        basicUpper < finalUpper || previousClose > finalUpper
+          ? basicUpper
+          : finalUpper;
+
+      finalLower =
+        basicLower > finalLower || previousClose < finalLower
+          ? basicLower
+          : finalLower;
+
+      if (direction === 1 && close < finalLower) {
+        direction = -1;
+      } else if (direction === -1 && close > finalUpper) {
+        direction = 1;
+      }
+    }
+
+    result.direction[i] = direction;
+    result.values[i] = direction === 1
+      ? finalLower
+      : finalUpper;
+  }
+
+  return result;
+}
 function calculateRSI(candles, period = 14) {
   const values = new Array(candles.length).fill(null);
 
@@ -4209,6 +4294,43 @@ if (indicatorsCompatible) {
     drawIndicatorLine(bands.middle, color, indicator.width || 1.1);
     drawIndicatorLine(bands.lower, color, indicator.width || 1.4);
   }]
+    ['supertrend', indicator => {
+    const period = Math.max(
+      2,
+      Math.min(500, Number(indicator.period) || 10)
+    );
+
+    const multiplier = Math.max(
+      0.1,
+      Number(indicator.multiplier) || 3
+    );
+
+    const result = calculateSupertrend(
+      allCandles,
+      period,
+      multiplier
+    );
+
+    const bullish = result.values.map((value, i) =>
+      result.direction[i] === 1 ? value : null
+    );
+
+    const bearish = result.values.map((value, i) =>
+      result.direction[i] === -1 ? value : null
+    );
+
+    drawIndicatorLine(
+      bullish,
+      indicator.color || '#34d399',
+      indicator.width || 2
+    );
+
+    drawIndicatorLine(
+      bearish,
+      indicator.downColor || '#f43f5e',
+      indicator.width || 2
+    );
+  }]
 ]);
 
 activeIndicators.forEach(indicator => {
@@ -4411,10 +4533,10 @@ Object.assign(chartMeta, {
     const bottom = layout.bottom;
     const panelH = layout.height;
     Object.assign(chartMeta, {
-      macdTop: top,
-      macdBottom: bottom,
-      macdH: panelH
-    });
+  macdTop: top,
+  macdBottom: bottom,
+  macdH: panelH
+});
     const visibleValues = [
       ...result.macd.slice(startIndex, endIndex),
       ...result.signal.slice(startIndex, endIndex),
@@ -6811,8 +6933,10 @@ window.addEventListener('nexus:indicators-changed', event => {
            indicator.id === 'ema' ? '#38bdf8' :
            indicator.id === 'rsi' ? '#c084fc' : '#a78bfa',
     width: indicator.id === 'bb' ? 1.4 : 1.8,
-    period: indicator.id === 'rsi' ? 14 : 20,
-    multiplier: 2
+period: indicator.id === 'rsi' ? 14 :
+        indicator.id === 'supertrend' ? 10 : 20,
+
+multiplier: indicator.id === 'supertrend' ? 3 : 2
   });
 }
     }
