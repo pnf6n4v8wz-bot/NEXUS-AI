@@ -3668,6 +3668,8 @@ suppressChartClick: false,
   // ================= MAIN CANDLESTICK CHART (CANVAS) =================
   const canvas = document.getElementById('mainChart');
   const ctx = canvas.getContext('2d');
+  let rsiPanelUserHeight = null;
+let rsiScale = 1;
   let chartMeta = { padL: 12, padR: 72, padT: 18, padB: 26, minP: 0, maxP: 1, chartH: 1, chartW: 1 };
 
   function makeDisplayCandles(raw, type) {
@@ -3792,6 +3794,53 @@ function calculateBollinger(candles, period = 20, multiplier = 2) {
   return { middle, upper, lower };
 }
 
+function calculateRSI(candles, period = 14) {
+  const values = new Array(candles.length).fill(null);
+
+  if (candles.length <= period) return values;
+
+  let averageGain = 0;
+  let averageLoss = 0;
+
+  for (let i = 1; i <= period; i++) {
+    const change =
+      Number(candles[i].close) - Number(candles[i - 1].close);
+
+    if (change > 0) {
+      averageGain += change;
+    } else {
+      averageLoss += Math.abs(change);
+    }
+  }
+
+  averageGain /= period;
+  averageLoss /= period;
+
+  values[period] = averageLoss === 0
+    ? 100
+    : 100 - 100 / (1 + averageGain / averageLoss);
+
+  for (let i = period + 1; i < candles.length; i++) {
+    const change =
+      Number(candles[i].close) - Number(candles[i - 1].close);
+
+    const gain = Math.max(change, 0);
+    const loss = Math.max(-change, 0);
+
+    averageGain =
+      (averageGain * (period - 1) + gain) / period;
+
+    averageLoss =
+      (averageLoss * (period - 1) + loss) / period;
+
+    values[i] = averageLoss === 0
+      ? 100
+      : 100 - 100 / (1 + averageGain / averageLoss);
+  }
+
+  return values;
+}
+
 // ==========================================================
   function drawChart() {
     const wrap = document.getElementById('chartWrap');
@@ -3810,7 +3859,19 @@ function calculateBollinger(candles, period = 20, multiplier = 2) {
     const padL = 54, padR = 76, padT = 22, padB = 26;
     const chartW = w - padL - padR;
     const volH = Math.max(40, h * 0.16);
-    const chartH = h - padT - padB - volH - 8;
+    const rsiPanelEnabled = (window.NEXUS_ACTIVE_INDICATORS || [])
+      .some(indicator => indicator && indicator.id === 'rsi' && indicator.enabled !== false);
+    const rsiPanelH = rsiPanelEnabled
+  ? Math.max(
+      76,
+      Math.min(
+        h * 0.55,
+        rsiPanelUserHeight ?? Math.max(76, h * 0.25)
+      )
+    )
+  : 0;
+    const rsiGap = rsiPanelEnabled ? 8 : 0;
+    const chartH = h - padT - padB - volH - 8 - rsiPanelH - rsiGap;
 
     const allCandles = state.candles;
 if (!allCandles.length) return;
@@ -4034,6 +4095,7 @@ drawIndicatorLine(
       ctx.fillStyle = color;
       ctx.font = '10px "JetBrains Mono"';
       ctx.fillText(label + ' ' + fmtPrice(price, state.activePair.dec), padL + 8, y - 4);
+      
       ctx.restore();
     };
 
@@ -4081,7 +4143,7 @@ drawIndicatorLine(
     ctx.restore();
 
     // Volume histogram
-    const volBaseY = h - padB;
+    const volBaseY = h - padB - rsiPanelH - rsiGap;
     candles.forEach((c, i) => {
       const x = xForIdx(i);
       const bw = Math.max(2, stepX * 0.62);
@@ -4089,6 +4151,91 @@ drawIndicatorLine(
       ctx.fillStyle = c.close >= c.open ? 'rgba(52, 211, 153, 0.25)' : 'rgba(244, 63, 94, 0.25)';
       ctx.fillRect(x - bw / 2, volBaseY - vh, bw, vh);
     });
+
+    // RSI отдельной нижней панелью (шкала 0–100).
+    if (rsiPanelEnabled && indicatorsCompatible) {
+      const rsiIndicator = activeIndicators.find(
+        indicator => indicator && indicator.id === 'rsi' && indicator.enabled !== false
+      );
+      const rsiPeriod = Math.max(2, Math.min(500, Number(rsiIndicator?.period) || 14));
+      const rsiValues = calculateRSI(allCandles, rsiPeriod);
+      const rsiTop = volBaseY + rsiGap;
+      const rsiBottom = h - padB;
+      const rsiH = Math.max(1, rsiBottom - rsiTop);
+      Object.assign(chartMeta, {
+  rsiTop,
+  rsiBottom,
+  rsiH,
+  rsiPlotRight: padL + chartW,
+  rsiScale
+});
+     const rsiVisibleRange = 100 / rsiScale;
+const rsiVisibleTop = 50 + rsiVisibleRange / 2;
+
+const rsiY = value =>
+  rsiTop + ((rsiVisibleTop - value) / rsiVisibleRange) * rsiH;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(17, 14, 21, 0.92)';
+      ctx.fillRect(padL, rsiTop, chartW, rsiH);
+      ctx.beginPath();
+      ctx.rect(padL, rsiTop, chartW, rsiH);
+      ctx.clip();
+
+      [0, 30, 50, 70, 100].forEach(level => {
+        const y = rsiY(level);
+        ctx.beginPath();
+        ctx.strokeStyle = level === 30 || level === 70
+          ? 'rgba(192, 132, 252, 0.55)'
+          : 'rgba(130, 120, 140, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash(level === 30 || level === 70 ? [4, 4] : []);
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + chartW, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+
+      ctx.beginPath();
+      ctx.strokeStyle = rsiIndicator.color || '#c084fc';
+      ctx.lineWidth = Number(rsiIndicator.width) || 1.8;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      let rsiStarted = false;
+
+      for (let i = 0; i < candles.length; i++) {
+        const value = rsiValues[startIndex + i];
+        if (value == null || !Number.isFinite(value)) {
+          rsiStarted = false;
+          continue;
+        }
+        const x = xForIdx(i);
+        const y = rsiY(value);
+        if (!rsiStarted) {
+          ctx.moveTo(x, y);
+          rsiStarted = true;
+        } else {
+          ctx.lineTo(x, y);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      const latestRsi = rsiValues[endIndex - 1];
+      ctx.save();
+      ctx.fillStyle = '#c9c3c7';
+      ctx.font = '10px "JetBrains Mono"';
+      ctx.textAlign = 'left';
+      ctx.fillText('RSI (' + rsiPeriod + ')', padL + 6, rsiTop + 12);
+      [30, 50, 70].forEach(level => {
+        ctx.fillText(String(level), w - padR + 12, rsiY(level) + 3);
+      });
+      if (Number.isFinite(latestRsi)) {
+        ctx.fillStyle = rsiIndicator.color || '#c084fc';
+        ctx.fillText(latestRsi.toFixed(1), padL + chartW - 34, rsiTop + 12);
+      }
+      ctx.restore();
+    }
 
     // AI Signal Candle Highlight
     const sigIdx = candles.length - 8;
@@ -4361,7 +4508,56 @@ state.chartBaseRange = null;
   canvas.addEventListener('pointerdown', e => {
     if (!state.candles.length || e.button !== 0) return;
     const pt = chartPoint(e);
-    const onPriceScale = pt.x >= chartMeta.plotRight && pt.x <= canvas.clientWidth;
+
+// Перетаскивание верхней границы RSI
+const onRsiDivider =
+  chartMeta.rsiTop != null &&
+  pt.y >= chartMeta.rsiTop - 6 &&
+  pt.y <= chartMeta.rsiTop + 6 &&
+  pt.x >= chartMeta.padL &&
+  pt.x <= canvas.clientWidth;
+
+if (onRsiDivider) {
+  chartPointer = {
+    id: e.pointerId,
+    mode: 'rsi-resize',
+    startY: pt.y,
+    startHeight: rsiPanelUserHeight ?? chartMeta.rsiH
+  };
+
+  chartMoved = false;
+  canvas.setPointerCapture(e.pointerId);
+  canvas.style.cursor = 'ns-resize';
+  e.preventDefault();
+  return;
+}
+
+const onRsiScale =
+  chartMeta.rsiTop != null &&
+  pt.y >= chartMeta.rsiTop &&
+  pt.y <= chartMeta.rsiBottom &&
+  pt.x >= chartMeta.plotRight &&
+  pt.x <= canvas.clientWidth;
+
+if (onRsiScale) {
+  chartPointer = {
+    id: e.pointerId,
+    mode: 'rsi-scale',
+    startY: pt.y,
+    startScale: chartMeta.rsiScale || 1
+  };
+
+  chartMoved = false;
+  canvas.setPointerCapture(e.pointerId);
+  canvas.style.cursor = 'ns-resize';
+  e.preventDefault();
+  return;
+}
+
+const onPriceScale =
+  pt.x >= chartMeta.plotRight &&
+  pt.x <= canvas.clientWidth &&
+  (!chartMeta.rsiTop || pt.y < chartMeta.rsiTop);
     if (onPriceScale) {
       chartPointer = { id: e.pointerId, mode: 'price', startY: pt.y, startScale: state.chartPriceScale };
       chartMoved = false;
@@ -4398,8 +4594,47 @@ state.chartBaseRange = null;
   canvas.addEventListener('pointermove', e => {
     if (!chartMeta || !state.candles.length) return;
     const pt = chartPoint(e);
-    if (chartPointer && chartPointer.id === e.pointerId) {
-      if(chartPointer.mode==='draw-brush'){
+   if (chartPointer && chartPointer.id === e.pointerId) {
+// Независимое масштабирование RSI
+if (chartPointer.mode === 'rsi-scale') {
+  const dy = pt.y - chartPointer.startY;
+
+  rsiScale = Math.max(
+    0.25,
+    Math.min(
+      8,
+      chartPointer.startScale * Math.exp(-dy * 0.009)
+    )
+  );
+
+  if (Math.abs(dy) > 2) {
+    chartMoved = true;
+  }
+
+  canvas.style.cursor = 'ns-resize';
+  drawChart();
+}
+    // Изменение высоты панели RSI
+    if (chartPointer.mode === 'rsi-resize') {
+      const dy = chartPointer.startY - pt.y;
+
+      rsiPanelUserHeight = Math.max(
+        76,
+        Math.min(
+          canvas.clientHeight * 0.55,
+          chartPointer.startHeight + dy
+        )
+      );
+
+      if (Math.abs(dy) > 2) {
+        chartMoved = true;
+      }
+
+      canvas.style.cursor = 'ns-resize';
+      drawChart();
+    }
+
+    else if(chartPointer.mode==='draw-brush'){
         const a=anchorAtPoint(pt),obj=state.drawings.objects.find(o=>o.id===chartPointer.objectId);
         if(a&&obj){const last=obj.points[obj.points.length-1];if(!last||Math.abs(a.time-last.t)>0||Math.abs(a.price-last.p)>0){obj.points.push({t:a.time,p:a.price});chartPointer.moved=true;chartMoved=true;drawChart();}}
       } else if(chartPointer.mode==='resize-drawing'){
@@ -4505,7 +4740,10 @@ drawChart();
     if (!state.candles.length || !chartMeta) return;
     e.preventDefault();
     const pt = chartPoint(e);
-    if (pt.x >= chartMeta.plotRight) {
+    if (
+  pt.x >= chartMeta.plotRight &&
+  (!chartMeta.rsiTop || pt.y < chartMeta.rsiTop)
+) {
       // Wheel over the price scale changes vertical zoom.
       state.chartPriceScale = Math.max(
     0.0001,
@@ -4533,6 +4771,15 @@ drawChart();
 
   canvas.addEventListener('dblclick', e => {
     const pt = chartPoint(e);
+     {
+  rsiScale = Math.max(
+    0.25,
+    Math.min(8, rsiScale * Math.exp(-e.deltaY * 0.0015))
+  );
+
+  drawChart();
+  return;
+}
     if (pt.x >= chartMeta.plotRight) state.chartPriceScale = 1;
     else {
       state.chartVisibleCount = 80;
@@ -4556,6 +4803,21 @@ drawChart();
       if(best){state.selectedDrawingId=best.id;document.getElementById('drawingColor').value=best.color||'#9b7cf0';document.getElementById('drawingWidth').value=String(best.width||1.5);document.getElementById('drawingStyle').value=best.style||'solid';state.drawingColor=best.color||'#9b7cf0';state.drawingWidth=best.width||1.5;state.drawingStyle=best.style||'solid';drawChart();}else{state.selectedDrawingId=null;drawChart();}return;
     }
     const pt = chartPoint(e);
+    // Масштабирование RSI колесиком мыши
+if (
+  chartMeta.rsiTop !== undefined &&
+  pt.x >= chartMeta.rsiPlotRight &&
+  pt.y >= chartMeta.rsiTop &&
+  pt.y <= chartMeta.rsiBottom
+) {
+  rsiScale = Math.max(
+    0.25,
+    Math.min(8, rsiScale * Math.exp(-e.deltaY * 0.0015))
+  );
+
+  drawChart();
+  return;
+}
     if (pt.x < chartMeta.padL || pt.x > chartMeta.plotRight || pt.y < chartMeta.padT || pt.y > chartMeta.plotBottom) return;
     const price=chartMeta.maxP-((pt.y-chartMeta.padT)/chartMeta.chartH)*(chartMeta.maxP-chartMeta.minP);
     const localIdx=Math.max(0,Math.min(chartMeta.visibleCount-1,Math.floor((pt.x-chartMeta.padL)/chartMeta.stepX)));
@@ -5997,7 +6259,15 @@ importInput?.addEventListener('change', async (event) => {
     });
     if (savedDraft) strategySetStatus('Загружен ранее сохранённый черновик из этого браузера.');
   } catch (_) {}
-window.addEventListener('nexus:indicators-changed', () => {
+window.addEventListener('nexus:indicators-changed', event => {
+  const indicators =
+    event.detail?.indicators || window.NEXUS_ACTIVE_INDICATORS || [];
+
+  localStorage.setItem(
+    'nexusActiveIndicators',
+    JSON.stringify(indicators)
+  );
+
   drawChart();
 });
   // ================= INIT =================
@@ -6052,8 +6322,17 @@ window.addEventListener('nexus:indicators-changed', () => {
     { id: 'sar', name: 'Parabolic SAR', category: 'levels', description: 'Трендовые точки разворота' }
   ];
 
+  try {
+  const savedIndicators = JSON.parse(
+    localStorage.getItem('nexusActiveIndicators') || '[]'
+  );
+
   window.NEXUS_ACTIVE_INDICATORS =
-    window.NEXUS_ACTIVE_INDICATORS || [];
+    Array.isArray(savedIndicators) ? savedIndicators : [];
+
+} catch (error) {
+  window.NEXUS_ACTIVE_INDICATORS = [];
+}
 
   let activeCategory = 'all';
 
@@ -6144,13 +6423,19 @@ window.addEventListener('nexus:indicators-changed', () => {
     } else {
       const indicator = indicatorCatalog.find(item => item.id === id);
       if (indicator) {
-        window.NEXUS_ACTIVE_INDICATORS.push({
-          id: indicator.id,
-          name: indicator.name,
-          category: indicator.category,
-          enabled: true
-        });
-      }
+  window.NEXUS_ACTIVE_INDICATORS.push({
+    id: indicator.id,
+    name: indicator.name,
+    category: indicator.category,
+    enabled: true,
+    color: indicator.id === 'sma' ? '#f5c451' :
+           indicator.id === 'ema' ? '#38bdf8' :
+           indicator.id === 'rsi' ? '#c084fc' : '#a78bfa',
+    width: indicator.id === 'bb' ? 1.4 : 1.8,
+    period: indicator.id === 'rsi' ? 14 : 20,
+    multiplier: 2
+  });
+}
     }
 
     renderCatalog();
@@ -6189,6 +6474,29 @@ window.addEventListener('nexus:indicators-changed', () => {
     return;
   }
 
+  function getDefaultColor(id) {
+   const colors = {
+  sma: '#f5c451',
+  ema: '#38bdf8',
+  bb: '#a78bfa',
+  rsi: '#c084fc'
+};
+
+    return colors[id] || '#a78bfa';
+  }
+
+  function getDefaultWidth(id) {
+    return id === 'bb' ? 1.4 : 1.8;
+  }
+
+  function notifyIndicatorsChanged() {
+    window.dispatchEvent(new CustomEvent('nexus:indicators-changed', {
+      detail: {
+        indicators: window.NEXUS_ACTIVE_INDICATORS || []
+      }
+    }));
+  }
+
   function renderActiveIndicators() {
     const active = window.NEXUS_ACTIVE_INDICATORS || [];
 
@@ -6198,56 +6506,61 @@ window.addEventListener('nexus:indicators-changed', () => {
       return;
     }
 
-    list.innerHTML = active.map(item => `
-      <span class="active-indicator-chip ${item.enabled === false ? 'disabled' : ''}"
-            data-active-indicator="${item.id}">
-        <span>${item.name}</span>
-        <input
-  type="color"
-  class="active-indicator-color"
-  data-action="color"
-  data-id="${item.id}"
-  value="${item.color || (
-    item.id === 'sma' ? '#f5c451' :
-    item.id === 'ema' ? '#38bdf8' : '#a78bfa'
-  )}"
-  title="Цвет индикатора"
-  style="width:22px;height:20px;padding:0;border:0;background:transparent;cursor:pointer;"
-/>
+    list.innerHTML = active.map(item => {
+      if (!item.color) item.color = getDefaultColor(item.id);
+      if (!item.width) item.width = getDefaultWidth(item.id);
+      if (!item.period) item.period = item.id === 'rsi' ? 14 : 20;
 
-<input
-  type="range"
-  min="1"
-  max="5"
-  step="0.5"
-  value="${item.width || 1.8}"
-  data-action="width"
-  data-id="${item.id}"
-  title="Толщина линии"
-  style="width:55px;cursor:pointer;"
-/>
-        <button type="button" class="active-indicator-toggle"
-                data-action="toggle" data-id="${item.id}"
-                title="Показать / скрыть">
-          ${item.enabled === false ? '◌' : '●'}
-        </button>
-        <button type="button" class="active-indicator-settings"
-        <input
-  type="color"
-  class="active-indicator-color"
-  data-action="color"
-  data-id="${item.id}"
-  value="${item.color || '#f5c451'}"
-  title="Цвет индикатора"
-  style="width:28px;height:24px;padding:0;border:0;background:transparent;cursor:pointer;"
-/>
-        data-action="settings" data-id="${item.id}"
-        title="Настройки индикатора">⚙</button>
-        <button type="button" class="active-indicator-remove"
-                data-action="remove" data-id="${item.id}"
-                title="Удалить">×</button>
-      </span>
-    `).join('');
+      return `
+        <span class="active-indicator-chip ${item.enabled === false ? 'disabled' : ''}"
+              data-active-indicator="${item.id}">
+
+          <span>${item.name}</span>
+
+          <input
+            type="color"
+            class="active-indicator-color"
+            data-id="${item.id}"
+            value="${item.color}"
+            title="Цвет линии"
+            style="width:22px;height:22px;padding:1px;border:0;background:transparent;cursor:pointer;"
+          >
+
+          <input
+            type="range"
+            class="active-indicator-width"
+            data-id="${item.id}"
+            min="1"
+            max="5"
+            step="0.5"
+            value="${item.width}"
+            title="Толщина линии"
+            style="width:55px;cursor:pointer;"
+          >
+
+          <button type="button"
+                  class="active-indicator-toggle"
+                  data-action="toggle"
+                  data-id="${item.id}"
+                  title="Показать / скрыть">
+            ${item.enabled === false ? '◌' : '●'}
+          </button>
+
+          <button type="button"
+                  class="active-indicator-settings"
+                  data-action="settings"
+                  data-id="${item.id}"
+                  title="Настройки индикатора">⚙</button>
+
+          <button type="button"
+                  class="active-indicator-remove"
+                  data-action="remove"
+                  data-id="${item.id}"
+                  title="Удалить">×</button>
+
+        </span>
+      `;
+    }).join('');
   }
 
   addBtn.addEventListener('click', () => {
@@ -6255,33 +6568,33 @@ window.addEventListener('nexus:indicators-changed', () => {
   });
 
   list.addEventListener('click', event => {
-    const button = event.target.closest('[data-action]');
+    const button = event.target.closest('button[data-action]');
     if (!button) return;
 
     const id = button.dataset.id;
-    const item = (window.NEXUS_ACTIVE_INDICATORS || [])
-      .find(indicator => indicator.id === id);
+
+    const indicators = window.NEXUS_ACTIVE_INDICATORS || [];
+    const item = indicators.find(indicator => indicator.id === id);
 
     if (!item) return;
-if (button.dataset.action === 'color') {
-  item.color = button.value;
-  window.dispatchEvent(new CustomEvent('nexus:indicators-changed'));
-  return;
-}
 
-if (button.dataset.action === 'width') {
-  item.width = Number(button.value);
-  window.dispatchEvent(new CustomEvent('nexus:indicators-changed'));
-  return;
-}
-    if (button.dataset.action === 'toggle') {
+    const action = button.dataset.action;
+
+    if (action === 'toggle') {
       item.enabled = item.enabled === false;
     }
-if (button.dataset.action === 'settings') {
-  const period = Number(prompt(
-    'Период индикатора:',
-    item.period || 20
-  ));
+
+if (action === 'settings') {
+  const isRsi = item.id === 'rsi';
+
+  const periodInput = prompt(
+    isRsi ? 'Период RSI (2–500):' : 'Период индикатора (2–500):',
+    item.period || (isRsi ? 14 : 20)
+  );
+
+  if (periodInput === null) return;
+
+  const period = Number(periodInput);
 
   if (!Number.isInteger(period) || period < 2 || period > 500) {
     alert('Период должен быть целым числом от 2 до 500.');
@@ -6291,10 +6604,14 @@ if (button.dataset.action === 'settings') {
   item.period = period;
 
   if (item.id === 'bb') {
-    const multiplier = Number(prompt(
+    const multiplierInput = prompt(
       'Множитель отклонения Bollinger Bands:',
       item.multiplier || 2
-    ));
+    );
+
+    if (multiplierInput === null) return;
+
+    const multiplier = Number(multiplierInput);
 
     if (!Number.isFinite(multiplier) || multiplier <= 0 || multiplier > 10) {
       alert('Множитель должен быть больше 0 и не больше 10.');
@@ -6304,59 +6621,72 @@ if (button.dataset.action === 'settings') {
     item.multiplier = multiplier;
   }
 }
-    if (button.dataset.action === 'remove') {
+
+    if (action === 'remove') {
       window.NEXUS_ACTIVE_INDICATORS =
-        window.NEXUS_ACTIVE_INDICATORS.filter(indicator => indicator.id !== id);
+        indicators.filter(indicator => indicator.id !== id);
     }
 
     renderActiveIndicators();
-
-    window.dispatchEvent(new CustomEvent('nexus:indicators-changed', {
-      detail: { indicators: window.NEXUS_ACTIVE_INDICATORS }
-    }));
+    notifyIndicatorsChanged();
   });
-  // Изменение цвета индикатора
- document.addEventListener('input', event => {
-  const input = event.target;
+  // Изменение цвета и толщины индикаторов
+  list.addEventListener('input', event => {
+    const input = event.target;
 
-  if (!input.classList.contains('active-indicator-color')) return;
+    const isColor = input.classList.contains('active-indicator-color');
+    const isWidth = input.classList.contains('active-indicator-width');
 
-  const indicators = window.NEXUS_ACTIVE_INDICATORS || [];
+    if (!isColor && !isWidth) return;
 
-  const item = indicators.find(
-    indicator => indicator.id === input.dataset.id
-  );
-
-  if (!item) return;
-
-  item.color = input.value;
-
-  if (typeof drawChart === 'function') {
-    drawChart();
-  }
-});
-
+    const id = input.dataset.id;
     const indicators = window.NEXUS_ACTIVE_INDICATORS || [];
-
-    const item = indicators.find(
-      indicator => indicator.id === input.dataset.id
-    );
+    const item = indicators.find(indicator => indicator.id === id);
 
     if (!item) return;
 
-    item.color = input.value;
+    if (isColor) {
+      item.color = input.value;
+    }
 
-    window.dispatchEvent(
-      new CustomEvent('nexus:indicators-changed', {
-        detail: { indicators }
-      })
-    );
+    if (isWidth) {
+      item.width = Number(input.value);
+    }
+
+    notifyIndicatorsChanged();
   });
+  list.addEventListener('change', event => {
+    const input = event.target;
+
+    if (
+      !input.classList.contains('active-indicator-color') &&
+      !input.classList.contains('active-indicator-width')
+    ) {
+      return;
+    }
+
+    const item = (window.NEXUS_ACTIVE_INDICATORS || [])
+      .find(indicator => indicator.id === input.dataset.id);
+
+    if (!item) return;
+
+    if (input.classList.contains('active-indicator-color')) {
+      item.color = input.value;
+    }
+
+    if (input.classList.contains('active-indicator-width')) {
+      item.width = Number(input.value);
+    }
+
+    notifyIndicatorsChanged();
+  });
+
   window.addEventListener('nexus:indicators-changed', renderActiveIndicators);
 
   renderActiveIndicators();
 
   console.log('NEXUS Active Indicators UI initialized.');
+
 })();
 
 /* ===== END NEXUS ACTIVE INDICATORS UI ===== */
