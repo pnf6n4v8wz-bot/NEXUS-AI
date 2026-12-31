@@ -4314,11 +4314,6 @@ const panelRenderers = new Map([
 const bottom = layout.bottom;
 const panelH = layout.height;
 Object.assign(chartMeta, {
-  macdTop: top,
-  macdBottom: bottom,
-  macdH: panelH
-});
-Object.assign(chartMeta, {
   rsiTop: top,
   rsiBottom: bottom,
   rsiH: panelH,
@@ -4415,7 +4410,11 @@ Object.assign(chartMeta, {
     const top = layout.top;
     const bottom = layout.bottom;
     const panelH = layout.height;
-
+    Object.assign(chartMeta, {
+      macdTop: top,
+      macdBottom: bottom,
+      macdH: panelH
+    });
     const visibleValues = [
       ...result.macd.slice(startIndex, endIndex),
       ...result.signal.slice(startIndex, endIndex),
@@ -4581,8 +4580,15 @@ if (indicatorsCompatible) {
     ctx.fillStyle = 'rgba(121, 86, 212, 0.14)';
     ctx.fillRect(sigX - stepX * 0.6, padT, stepX * 1.2, chartH);
 
-    // Render selected chart style; raw exchange candles remain untouched in state.candles.
-    if(state.chartType==='line'||state.chartType==='area'){
+   // Render selected chart style; raw exchange candles remain untouched in state.candles.
+ctx.save();
+
+// Ограничиваем отрисовку свечей областью основного графика
+ctx.beginPath();
+ctx.rect(padL, padT, chartW, chartH);
+ctx.clip();
+
+if(state.chartType==='line'||state.chartType==='area'){
       ctx.save();ctx.beginPath();candles.forEach((c,i)=>{const x=xForIdx(i),y=yForPrice(c.close);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
       if(state.chartType==='area'){const lastX=xForIdx(candles.length-1);ctx.lineTo(lastX,padT+chartH);ctx.lineTo(xForIdx(0),padT+chartH);ctx.closePath();ctx.fillStyle='rgba(155,124,240,.16)';ctx.fill();}
       ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();ctx.restore();
@@ -4598,7 +4604,7 @@ if (indicatorsCompatible) {
         else {ctx.fillStyle=color;ctx.fillRect(x-bw/2,top,bw,bodyH);}
       }
     });
-
+ctx.restore();
     // Current Price Marker & Candle Countdown directly below it on right scale
     const last = candles[candles.length - 1];
     const lastY = yForPrice(last.close);
